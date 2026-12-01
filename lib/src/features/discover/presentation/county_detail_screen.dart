@@ -29,10 +29,14 @@ class CountyDetailScreen extends StatelessWidget {
     required this.countyCode,
     required this.actions,
     this.onOpenPlace,
+    this.operators,
   });
 
   final int countyCode;
   final DiscoverDetailActions actions;
+
+  /// "Guides and agencies" for this county, supplied from `app/`.
+  final Widget Function(BuildContext, int countyCode)? operators;
 
   /// Place Detail for a tapped place, supplied from `app/` (the
   /// `/place/:id` route). Null leaves the cards inert.
@@ -49,6 +53,7 @@ class CountyDetailScreen extends StatelessWidget {
             data: data,
             actions: actions,
             onOpenPlace: onOpenPlace,
+            operators: operators,
           ),
         ),
       ),
@@ -61,11 +66,13 @@ class _CountyDetailBody extends StatefulWidget {
     required this.data,
     required this.actions,
     this.onOpenPlace,
+    this.operators,
   });
 
   final CountyDetailData data;
   final DiscoverDetailActions actions;
   final OpenExplorePlace? onOpenPlace;
+  final Widget Function(BuildContext, int countyCode)? operators;
 
   @override
   State<_CountyDetailBody> createState() => _CountyDetailBodyState();
@@ -176,6 +183,8 @@ class _CountyDetailBodyState extends State<_CountyDetailBody> {
                   onRetry: _retrySafetyFeed,
                 ),
               ),
+              if (widget.operators != null)
+                widget.operators!(context, data.county.code),
               const SizedBox(height: 18),
               const ExploreAdSlot(),
               const Text(

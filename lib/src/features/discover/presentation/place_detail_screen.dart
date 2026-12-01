@@ -39,6 +39,7 @@ class PlaceDetailScreen extends StatelessWidget {
     this.checkIn,
     this.addToTrip,
     this.addPhoto,
+    this.operators,
   });
 
   final String placeId;
@@ -61,6 +62,9 @@ class PlaceDetailScreen extends StatelessWidget {
   /// action bar for a place that takes photos.
   final PlaceDetailSectionBuilder? addPhoto;
 
+  /// The "Guides and agencies" section, supplied by app/. Below About.
+  final PlaceDetailSectionBuilder? operators;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -77,6 +81,7 @@ class PlaceDetailScreen extends StatelessWidget {
             checkIn: checkIn,
             addToTrip: addToTrip,
             addPhoto: addPhoto,
+            operators: operators,
           ),
         ),
       ),
@@ -93,6 +98,7 @@ class _PlaceDetailBody extends StatefulWidget {
     this.checkIn,
     this.addToTrip,
     this.addPhoto,
+    this.operators,
   });
 
   final PlaceDetailData data;
@@ -102,6 +108,7 @@ class _PlaceDetailBody extends StatefulWidget {
   final PlaceDetailSectionBuilder? checkIn;
   final PlaceDetailSectionBuilder? addToTrip;
   final PlaceDetailSectionBuilder? addPhoto;
+  final PlaceDetailSectionBuilder? operators;
 
   @override
   State<_PlaceDetailBody> createState() => _PlaceDetailBodyState();
@@ -166,6 +173,11 @@ class _PlaceDetailBodyState extends State<_PlaceDetailBody> {
                     countyName: '${data.county.name} County',
                   ),
                 ),
+                if (widget.operators != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: widget.operators!(context, data),
+                  ),
                 const SizedBox(height: 12),
                 // Renders nothing unless ads are on for this user.
                 const Padding(

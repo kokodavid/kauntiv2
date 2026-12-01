@@ -36,6 +36,7 @@ import 'app_update_routes.dart';
 import 'detail_routes.dart';
 import 'dev_tool_routes.dart';
 import 'journey_place_routes.dart';
+import 'place_operators_routes.dart';
 import 'place_photos_routes.dart';
 import 'plan_routes.dart';
 import 'push_routes.dart';
@@ -213,6 +214,7 @@ GoRouter appRouter(Ref ref) {
           countyCode: int.parse(state.pathParameters['code']!),
           actions: DetailRoutes.actions!,
           onOpenPlace: DetailRoutes.openPlace,
+          operators: PlaceOperatorsRoutes.countySection,
         ),
       ),
       GoRoute(
@@ -230,6 +232,7 @@ GoRouter appRouter(Ref ref) {
           checkIn: (context, place) =>
               PlaceCheckInBarItem(placeId: place.id, placeName: place.title),
           addPhoto: PlacePhotosRoutes.addPhotoBarItem,
+          operators: PlaceOperatorsRoutes.placeSection,
         ),
       ),
     ],

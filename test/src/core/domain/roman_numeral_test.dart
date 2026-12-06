@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kaunti47_v2/src/features/profile/domain/roman_numeral.dart';
+import 'package:kaunti47_v2/src/core/domain/roman_numeral.dart';
 
 void main() {
   test('converts ranks to Roman numerals', () {

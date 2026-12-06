@@ -1,40 +1,5 @@
 part of 'trip_share_sheet.dart';
 
-/// The two share shapes offered from the sheet - Feed (4:5) and Stories
-/// (9:16), per the Claude-Design "Trip Share Card" reference. The history
-/// card's own thumbnail shape isn't offered here; it's generated and
-/// cached separately (see [TripShareCardThumbnail]).
-enum _ShareShape {
-  feed(
-    width: 360,
-    height: 450,
-    label: 'Feed',
-    ratioLabel: '4:5',
-    cacheSuffix: '_feed',
-  ),
-  story(
-    width: 360,
-    height: 640,
-    label: 'Story',
-    ratioLabel: '9:16',
-    cacheSuffix: '_story',
-  );
-
-  const _ShareShape({
-    required this.width,
-    required this.height,
-    required this.label,
-    required this.ratioLabel,
-    required this.cacheSuffix,
-  });
-
-  final double width;
-  final double height;
-  final String label;
-  final String ratioLabel;
-  final String cacheSuffix;
-}
-
 /// A Feed/Story preview sheet for sharing a Trip (Claude-Design "Share
 /// Sheet 3a" reference): a fixed-height preview (so the photo strip and
 /// Share button always have room below it regardless of shape), the

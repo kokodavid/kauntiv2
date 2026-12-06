@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/roman_numeral.dart';
 import '../../../design/app_colors.dart';
 import '../application/kenya_rank_providers.dart';
-import '../domain/roman_numeral.dart';
 
 /// "Rank IV": where this person sits on the Kenya board, in Roman numerals.
 /// Never shows the size of the board. Nothing at all until they have a rank

@@ -70,7 +70,7 @@ mixin _TripShareSheetContent
                 ],
               ),
               const SizedBox(height: 14),
-              _ShapeToggle(
+              ShareShapeToggle(
                 shape: _shape,
                 onChanged: (shape) => setState(() => _shape = shape),
               ),

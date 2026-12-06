@@ -9,6 +9,8 @@ class _PhotoCard extends StatelessWidget {
     required this.username,
     required this.name,
     required this.photo,
+    required this.rankLabel,
+    required this.compact,
   });
 
   final PassportBook book;
@@ -17,6 +19,12 @@ class _PhotoCard extends StatelessWidget {
   final String? username;
   final String? name;
   final ImageProvider? photo;
+
+  /// "RANK IV" in place of "MY PASSPORT"; null keeps "MY PASSPORT".
+  final String? rankLabel;
+
+  /// The Feed (4:5) layout: smaller map, tighter gaps.
+  final bool compact;
 
   static const _white80 = Color(0xCCFFFFFF);
 
@@ -63,7 +71,9 @@ class _PhotoCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: PassportShareCard.padding,
+          padding: compact
+              ? PassportShareCard.feedPadding
+              : PassportShareCard.padding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -71,7 +81,8 @@ class _PhotoCard extends StatelessWidget {
                 children: [
                   AppShareWatermark(textStyle: white),
                   const Spacer(),
-                  const _Pill(onPhoto: true),
+                  // The rank takes the label's place when there is one.
+                  _Pill(onPhoto: true, text: rankLabel ?? 'MY PASSPORT'),
                 ],
               ),
               const Spacer(),
@@ -79,8 +90,8 @@ class _PhotoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   SizedBox(
-                    width: 155,
-                    height: 196,
+                    width: compact ? 140 : 155,
+                    height: compact ? 176 : 196,
                     child: PassportKenyaMap(
                       levels: _levels(book),
                       onPhoto: true,

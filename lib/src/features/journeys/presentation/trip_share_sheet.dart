@@ -15,6 +15,7 @@ import '../../../core/widgets/app_network_image.dart';
 import '../../../core/widgets/app_share_action_row.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../../core/widgets/share_card_renderer.dart';
+import '../../../core/widgets/share_shape.dart';
 import '../../../design/app_colors.dart';
 import '../../../design/app_text_styles.dart';
 import '../../../services/app_logger.dart';
@@ -32,8 +33,6 @@ part 'trip_share_sheet_shell.dart';
 part 'trip_share_sheet_actions.dart';
 part 'trip_share_sheet_content.dart';
 part 'trip_share_sheet_close_button.dart';
-part 'trip_share_sheet_shape_toggle.dart';
-part 'trip_share_sheet_shape_chip.dart';
 part 'trip_share_sheet_photo_strip.dart';
 part 'trip_share_sheet_photo_strip_skeleton.dart';
 part 'trip_share_sheet_photo_thumb.dart';
@@ -51,7 +50,7 @@ abstract class _TripShareSheetStateBase extends ConsumerState<_TripShareSheet> {
   /// strip and Share button on the taller Story shape.
   static const _previewHeight = 370.0;
 
-  _ShareShape _shape = _ShareShape.feed;
+  ShareShape _shape = ShareShape.feed;
 
   /// The Trip's own synced photo the user tapped in the strip, if any -
   /// cleared by picking one from the phone instead. Null with

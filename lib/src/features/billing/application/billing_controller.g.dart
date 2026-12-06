@@ -53,7 +53,7 @@ final class BillingControllerProvider
   }
 }
 
-String _$billingControllerHash() => r'796211fe1baba72a392c62c9b911874d15ff1a03';
+String _$billingControllerHash() => r'c012d5f77515862a525566cf57b151cfd8b848a7';
 
 /// Runs a purchase or restore and waits for the server to confirm Pro. The
 /// store says "paid" first; Supabase learns of it through the webhook a few

@@ -59,7 +59,7 @@ final class PlaceOperatorsRepositoryProvider
 }
 
 String _$placeOperatorsRepositoryHash() =>
-    r'3f1d8a0b6c2e47959a1be5d04c7f2a8e6b1c9d30';
+    r'6167a0175e8d45822883b36a5b18485e36bd48b4';
 
 /// Operators offering something at one place. A failed load counts as none,
 /// so the section stays hidden rather than showing an error for a listing.
@@ -128,7 +128,7 @@ final class PlaceOperatorsForPlaceProvider
 }
 
 String _$placeOperatorsForPlaceHash() =>
-    r'7a2c94e1d5b830f6c4a19e7b2d6f08c35e9a1b47';
+    r'b1630f7ec11f6f718d5e0e5a92116651d5da715e';
 
 /// Operators offering something at one place. A failed load counts as none,
 /// so the section stays hidden rather than showing an error for a listing.
@@ -218,7 +218,7 @@ final class PlaceOperatorsForCountyProvider
 }
 
 String _$placeOperatorsForCountyHash() =>
-    r'c18e5f7a3b2d4906a7e1f48c9d05b6a2e3f71d08';
+    r'd399fb145497ec241802ce8148237e1908d356f1';
 
 /// Operators offering something anywhere in one county.
 

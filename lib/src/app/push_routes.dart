@@ -9,6 +9,7 @@ import '../features/notifications/domain/push_destination.dart';
 import '../features/trip_plans/application/trips_segment.dart';
 import '../features/trip_plans/domain/planned_trips.dart';
 import 'app_routes.dart';
+import 'place_suggestions_routes.dart';
 
 /// Where a tapped push notification goes. The server sends one of a fixed
 /// list of destinations; anything unknown or incomplete opens Home.
@@ -27,6 +28,8 @@ abstract final class PushRoutes {
         unawaited(router.push<void>(AppRoutes.profile));
       case PushDestinationKind.myPhotos:
         unawaited(router.push<void>(AppRoutes.myPhotos));
+      case PushDestinationKind.mySuggestions:
+        unawaited(router.push<void>(PlaceSuggestionsRoutes.minePath));
       case PushDestinationKind.county:
         final code = id == null ? null : int.tryParse(id);
         if (code == null) {

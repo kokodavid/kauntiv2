@@ -205,7 +205,7 @@ class _SheetState extends ConsumerState<PlacePhotoSubmitSheet> {
       ),
       if (_refusal != null) SheetRefusal(_refusal!.message),
       const Text(
-        'At least 800 px on the long side. Up to 2 waiting per place.',
+        'At least 800 px on the long side. Up to 5 waiting per place.',
         style: TextStyle(
           fontFamily: AppTypeScale.family,
           fontSize: 12,

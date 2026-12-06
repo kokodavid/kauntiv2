@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../services/app_logger.dart';
 import '../data/arrival_notification_state.dart';
 import '../data/arrival_notifier.dart';
+import '../data/claim_notifier.dart';
 import '../domain/arrival_nudge_rules.dart';
 import '../domain/visit_models.dart';
 
@@ -47,6 +48,13 @@ class ArrivalNotificationBridge {
 
   Future<void> syncHomeCounty(int? code) =>
       _guard('home county', () => state.setHomeCounty(code));
+
+  /// Counties already earned: remembered for the background, and any claim
+  /// notification still pending for one of them is cancelled now.
+  Future<void> syncClaimed(Set<int> codes) => _guard('claimed counties', () async {
+    await state.setClaimedCounties(codes);
+    await ClaimNotifier(state: state).cancelFor(codes);
+  });
 
   Future<void> syncEnabled(bool enabled) =>
       _guard('switch', () => state.setEnabled(enabled));

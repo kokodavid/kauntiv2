@@ -18,10 +18,15 @@ class MapHomePendingClaimPill extends ConsumerStatefulWidget {
   const MapHomePendingClaimPill({
     super.key,
     this.claimedCountyCodes = const {},
+    this.claimedKnown = true,
   });
 
   /// Counties the user has already earned; they never show a countdown.
   final Set<int> claimedCountyCodes;
+
+  /// False while the earned counties are still loading: no countdown is
+  /// shown then, so a county already earned never flashes one.
+  final bool claimedKnown;
 
   @override
   ConsumerState<MapHomePendingClaimPill> createState() => _State();
@@ -47,6 +52,7 @@ class _State extends ConsumerState<MapHomePendingClaimPill> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.claimedKnown) return const SizedBox.shrink();
     final candidates = ref.watch(
       detectionControllerProvider.select((s) => s.activeCandidates),
     );

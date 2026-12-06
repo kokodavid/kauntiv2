@@ -45,7 +45,7 @@ class SupabasePlaceOperatorsRepository implements PlaceOperatorsRepository {
   @override
   Future<List<PlaceOperator>> forPlace(String placeId) async {
     final data = await client
-        .rpc('get_place_operators_for_place', params: {'p_place_id': placeId})
+        .rpc<dynamic>('get_place_operators_for_place', params: {'p_place_id': placeId})
         .timeout(_timeout);
     return _parse(data);
   }
@@ -53,7 +53,7 @@ class SupabasePlaceOperatorsRepository implements PlaceOperatorsRepository {
   @override
   Future<List<PlaceOperator>> forCounty(int countyId) async {
     final data = await client
-        .rpc(
+        .rpc<dynamic>(
           'get_place_operators_for_county',
           params: {'p_county_id': countyId},
         )
@@ -70,7 +70,7 @@ class SupabasePlaceOperatorsRepository implements PlaceOperatorsRepository {
   }) async {
     try {
       await client
-          .rpc(
+          .rpc<dynamic>(
             'log_place_operator_tap',
             params: {
               'p_operator_id': operatorId,

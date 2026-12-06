@@ -6,9 +6,8 @@ import '../../../design/app_text_styles.dart';
 import '../domain/explore_board.dart';
 import 'explore_pill.dart';
 
-/// The Field Guide v2 header actions. The content switch is deliberately
-/// text-first, matching the design source and keeping both modes legible at
-/// small widths.
+/// The Field Guide v2 header: the title doubles as the Places / Counties
+/// switch (tap it for the menu), with Suggest and Saved on the right.
 class ExploreFieldGuideHeader extends StatelessWidget {
   const ExploreFieldGuideHeader({
     super.key,
@@ -16,6 +15,7 @@ class ExploreFieldGuideHeader extends StatelessWidget {
     required this.savedCount,
     required this.onModeChanged,
     required this.onSavedTap,
+    this.action,
   });
 
   final ExploreViewMode mode;
@@ -23,14 +23,25 @@ class ExploreFieldGuideHeader extends StatelessWidget {
   final ValueChanged<ExploreViewMode> onModeChanged;
   final VoidCallback onSavedTap;
 
+  /// "Suggest a place"; only offered while browsing places.
+  final WidgetBuilder? action;
+
   @override
   Widget build(BuildContext context) {
+    final places = mode == ExploreViewMode.places;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Expanded(child: ExploreTopBar()),
-        _ExploreModeSwitch(mode: mode, onChanged: onModeChanged),
-        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _ExploreTitleMenu(mode: mode, onChanged: onModeChanged),
+          ),
+        ),
+        if (places && action != null) ...[
+          action!(context),
+          const SizedBox(width: 8),
+        ],
         Semantics(
           button: true,
           label: savedCount == 0 ? 'Saved' : 'Saved, $savedCount',
@@ -55,86 +66,72 @@ class ExploreFieldGuideHeader extends StatelessWidget {
   }
 }
 
-class _ExploreModeSwitch extends StatelessWidget {
-  const _ExploreModeSwitch({required this.mode, required this.onChanged});
+/// "Explore Places" with a chevron; the menu offers Places and Counties.
+class _ExploreTitleMenu extends StatelessWidget {
+  const _ExploreTitleMenu({required this.mode, required this.onChanged});
 
   final ExploreViewMode mode;
   final ValueChanged<ExploreViewMode> onChanged;
 
+  static const _labels = {
+    ExploreViewMode.places: 'Places',
+    ExploreViewMode.counties: 'Counties',
+  };
+
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.secondaryFill,
-        borderRadius: BorderRadius.circular(999),
+    return PopupMenuButton<ExploreViewMode>(
+      tooltip: 'Switch between places and counties',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 4),
+      initialValue: mode,
+      onSelected: onChanged,
+      color: AppColors.exploreSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.exploreBorder),
       ),
+      itemBuilder: (_) => [
+        for (final entry in _labels.entries)
+          PopupMenuItem(
+            value: entry.key,
+            child: Row(
+              spacing: 12,
+              children: [
+                SizedBox(
+                  width: 20,
+                  child: entry.key == mode
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: AppColors.accent,
+                        )
+                      : null,
+                ),
+                Text(entry.value, style: AppTextStyles.chipLabel),
+              ],
+            ),
+          ),
+      ],
       child: Padding(
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: [
-            _ExploreModeButton(
-              label: 'Places',
-              selected: mode == ExploreViewMode.places,
-              onTap: () => onChanged(ExploreViewMode.places),
+            Flexible(
+              child: Text(
+                'Explore ${_labels[mode]}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.headingForeground,
+              ),
             ),
-            _ExploreModeButton(
-              label: 'Counties',
-              selected: mode == ExploreViewMode.counties,
-              onTap: () => onChanged(ExploreViewMode.counties),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.accent,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ExploreModeButton extends StatelessWidget {
-  const _ExploreModeButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.exploreSurface : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: selected
-                ? const [
-                    BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 2,
-                      offset: Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            style: AppTextStyles.chipLabel.copyWith(
-              color: selected
-                  ? AppColors.exploreText
-                  : AppColors.mutedForeground,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
         ),
       ),
     );
@@ -145,11 +142,13 @@ class _ExploreModeButton extends StatelessWidget {
 /// were hard-coded placeholders ("Tier 1", a gradient dot), so they wait
 /// for real tier and profile data instead of being copied over.
 class ExploreTopBar extends StatelessWidget {
-  const ExploreTopBar({super.key});
+  const ExploreTopBar({super.key, this.title = 'Explore Places'});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return const Text('Explore', style: AppTextStyles.headingForeground);
+    return Text(title, style: AppTextStyles.headingForeground);
   }
 }
 

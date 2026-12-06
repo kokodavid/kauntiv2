@@ -10,17 +10,22 @@ class MapHomeStatusPills extends StatelessWidget {
     super.key,
     this.onOpenLocationTiers,
     this.claimedCountyCodes = const {},
+    this.claimedKnown = true,
   });
 
   final VoidCallback? onOpenLocationTiers;
   final Set<int> claimedCountyCodes;
+  final bool claimedKnown;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        MapHomePendingClaimPill(claimedCountyCodes: claimedCountyCodes),
+        MapHomePendingClaimPill(
+          claimedCountyCodes: claimedCountyCodes,
+          claimedKnown: claimedKnown,
+        ),
         MapHomeLocationPill(onOpen: onOpenLocationTiers),
       ],
     );

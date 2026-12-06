@@ -126,7 +126,7 @@ class PhotoSubmitFailure implements Exception {
         'You have 5 photos waiting for review. You can send more once we '
         'have checked some.',
     'place_limit':
-        'You have 2 photos of this place waiting for review. You can send '
+        'You have 5 photos of this place waiting for review. You can send '
         'another once one is checked.',
     'daily_limit':
         "You've sent 10 photos in the last 24 hours. You can send more later.",

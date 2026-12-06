@@ -8,6 +8,7 @@ import '../../../core/widgets/saved_chip.dart';
 import '../../../design/app_colors.dart';
 import 'avatar_viewer.dart';
 import 'profile_pill_button.dart';
+import 'profile_rank_chip.dart';
 import 'profile_tiles.dart';
 
 /// Full-width account band: back + Settings row, then avatar (with a
@@ -124,6 +125,7 @@ class ProfileHeader extends StatelessWidget {
                         children: [
                           if (homeCounty != null && homeCounty!.isNotEmpty)
                             _Chip(text: 'Home · $homeCounty'),
+                          const ProfileRankChip(),
                           if (isPro) const _ProPill(),
                           if (savedAt != null)
                             SavedChip(

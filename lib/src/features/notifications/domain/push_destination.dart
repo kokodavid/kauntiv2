@@ -8,6 +8,9 @@ enum PushDestinationKind {
   place,
   badges,
   myPhotos,
+
+  /// The user's place suggestions and how each one is doing.
+  mySuggestions,
   profile,
 
   /// A trip plan by id.
@@ -22,6 +25,7 @@ enum PushDestinationKind {
     'place' => place,
     'badges' => badges,
     'my_photos' => myPhotos,
+    'my_suggestions' => mySuggestions,
     'profile' => profile,
     'plan' => plan,
     'trips' => trips,

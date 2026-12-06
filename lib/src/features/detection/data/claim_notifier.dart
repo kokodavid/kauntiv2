@@ -41,6 +41,23 @@ class ClaimNotifier {
   Duration get _dwell =>
       dwell == Duration.zero ? VisitTimings.current.dwellThreshold : dwell;
 
+  /// Drops any pending claim notification for [codes] (counties the person
+  /// has since earned), including ones scheduled by an older build.
+  Future<void> cancelFor(Set<int> codes) async {
+    if (!_enabled) return;
+    try {
+      for (final code in codes) {
+        await _plugin.cancel(idBase + code);
+      }
+    } on Object catch (error, stackTrace) {
+      _logger.warning(
+        'Claim notification cancel failed.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Makes the scheduled notifications match [candidates]. Safe to call as
   /// often as you like: ids are per county, so a repeat just replaces.
   Future<void> sync(
@@ -62,6 +79,7 @@ class ClaimNotifier {
         dwell: _dwell,
         now: at,
         homeCounty: await state.homeCounty(),
+        claimed: await state.claimedCounties(),
       );
       for (final code in plan.cancel) {
         await _plugin.cancel(idBase + code);

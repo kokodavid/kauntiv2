@@ -4,7 +4,12 @@ Status: backend and dashboard deployed to production on 2026-12-06; flag off.
 Development was explicitly excluded from this deployment by the owner. Mobile
 changes remain local; device and two-account end-to-end checks remain pending.
 
-Users submit one photo, name, type, county and optional directions/map link.
+Users submit one to five photos (the first is the cover), name, type, county and
+optional directions/map link. The cover travels with the suggestion; each extra
+photo is added by its own `add_photo` request so every decode stays small, and
+is stored in `place_suggestion_photos` (slots 2-5). If an extra fails after the
+suggestion is sent, the user is told and the rest are kept. On approval the
+reviewer picks which extras to publish; all are credited to the contributor.
 Current GPS is optional and only requested when the user confirms they are at
 the place. Photo GPS is an untrusted, private hint. Publication requires an
 independently verified pin, county, source and public-place eligibility.
@@ -66,3 +71,13 @@ contains the new feature; unauthenticated submit/review requests return 401.
 No physical-device visual/transition check or live two-account submission and
 moderation flow has been performed. Existing published mobile builds do not gain
 these screens merely by enabling the backend flag.
+
+## Notifications
+
+`20261206120000_place_suggestion_push.sql` queues a push (email when there is
+no device) when a suggestion becomes approved, rejected or needs_location. It
+reuses the `photo_review` kind, so it follows the "Photo reviews" setting. Each
+decision is its own message and the tap opens My suggestions (`my_suggestions`
+destination). Withdrawing does not notify. Needs the migration applied; no edge
+function change.
+

@@ -14,17 +14,19 @@ class ClaimNotificationPlan {
   final Set<int> cancel;
 
   /// [scheduled] holds the counties with a notification already pending.
-  /// The home county never gets one, as with arrival notifications.
+  /// The home county never gets one, as with arrival notifications, and
+  /// neither does a county already [claimed]: there is nothing left to earn.
   static ClaimNotificationPlan build({
     required List<CountyArrivalNudge> candidates,
     required Set<int> scheduled,
     required Duration dwell,
     required DateTime now,
     int? homeCounty,
+    Set<int> claimed = const {},
   }) {
     final claims = <PendingClaim>[
       for (final c in candidates)
-        if (c.countyCode != homeCounty)
+        if (c.countyCode != homeCounty && !claimed.contains(c.countyCode))
           PendingClaim(
             countyCode: c.countyCode,
             claimsAt: c.enteredAt.add(dwell),

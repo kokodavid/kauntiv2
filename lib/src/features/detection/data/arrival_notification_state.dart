@@ -25,6 +25,7 @@ class ArrivalNotificationState {
   static const promptSnooze = Duration(days: 3);
   static const _notifiedKey = 'arrival_notify.notified_keys';
   static const _lastNotifiedKey = 'arrival_notify.last_notified_by_county';
+  static const _claimedKey = 'arrival_notify.claimed_counties';
 
   /// The foreground cycle beats every 15 s; a heartbeat older than this
   /// means the app was killed without saying it left.
@@ -67,6 +68,19 @@ class ArrivalNotificationState {
     }
     return out;
   }
+
+  /// Counties the person has already earned, mirrored from the app so the
+  /// claim notification (scheduled from the background too) never fires for
+  /// one of them.
+  Future<Set<int>> claimedCounties() async => {
+    for (final code in (await _fresh()).getStringList(_claimedKey) ?? const [])
+      ?int.tryParse(code),
+  };
+
+  Future<void> setClaimedCounties(Set<int> codes) async =>
+      (await _fresh()).setStringList(_claimedKey, [
+        for (final code in codes) '$code',
+      ]);
 
   Future<void> setEnabled(bool value) async =>
       (await _fresh()).setBool(_enabledKey, value);
@@ -138,6 +152,7 @@ class ArrivalNotificationState {
       _promptSnoozedKey,
       _notifiedKey,
       _lastNotifiedKey,
+      _claimedKey,
     ]) {
       await prefs.remove(key);
     }

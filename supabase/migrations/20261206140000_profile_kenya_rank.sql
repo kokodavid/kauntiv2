@@ -1,8 +1,8 @@
 -- The signed-in person's place on the Kenya board, for Profile's rank chip.
--- Same ordering as the dashboard leaderboard: counties reached, then explored
--- counties, then who got there first. Returns only the caller's own number
--- (never other people, never the total), and null when they have fewer than
--- 4 counties, have turned leaderboards off, or are a hidden/test account.
+-- Same ordering as the dashboard leaderboard: explored counties, then all
+-- counties reached, then who got there first. Returns only the caller's own
+-- number (never other people, never the total), and null when they have fewer
+-- than 3 explored counties, have turned leaderboards off, or are a hidden/test account.
 create or replace function public.profile_kenya_rank()
 returns integer
 language sql
@@ -34,11 +34,11 @@ as $$
      where p.show_on_leaderboards
        and c.user_id = any(public.dashboard_metric_users())
      group by c.user_id
-    having count(*) > 3
+    having count(*) filter (where c.explored) > 2
   ),
   ranked as (
     select user_id,
-           row_number() over (order by total desc, explored desc, achieved_at, user_id)::integer as rank
+           row_number() over (order by explored desc, total desc, achieved_at, user_id)::integer as rank
       from leaders
   )
   select r.rank from ranked r where r.user_id = auth.uid();

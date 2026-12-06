@@ -109,9 +109,11 @@ $$;
 revoke all on function public.dashboard_people_in_state(text) from public, anon;
 grant execute on function public.dashboard_people_in_state(text) to authenticated;
 
--- One person's recent actions, newest first.
+-- One person's recent actions, newest first. Coming back into a county they
+-- already have is not listed: each county shows once, at the first entry.
+drop function if exists public.dashboard_user_activity(uuid, integer);
 create or replace function public.dashboard_user_activity(p_user uuid, p_limit integer default 30)
-returns table (at timestamptz, source text, kind text)
+returns table (at timestamptz, source text, kind text, detail text)
 language plpgsql stable security definer set search_path = ''
 as $$
 begin
@@ -119,13 +121,23 @@ begin
     raise exception 'Owner or admin access required' using errcode = '42501';
   end if;
   return query
-  with feed as (
-    select a.at, a.source, a.kind from public.dashboard_metric_actions(array[p_user], now()) a
-    order by a.at desc
-    limit least(greatest(coalesce(p_limit, 30), 1), 100)
+  with first_entries as (
+    select distinct on (e.county_id) e.county_id, e.entered_at
+    from public.county_visit_events e
+    where e.user_id = p_user and e.source <> 'dev_seed'
+    order by e.county_id, e.entered_at
+  ),
+  feed as (
+    select a.at, a.source, a.kind, null::text as detail
+    from public.dashboard_metric_actions(array[p_user], now()) a
+    where a.source <> 'county_entry'
+    union all
+    select f.entered_at, 'county_entry', 'travel', c.name::text
+    from first_entries f join public.counties c on c.id = f.county_id
   )
-  select f.at, f.source, f.kind from feed f
-  order by f.at desc;
+  select f.at, f.source, f.kind, f.detail from feed f
+  order by f.at desc
+  limit least(greatest(coalesce(p_limit, 30), 1), 100);
 end;
 $$;
 

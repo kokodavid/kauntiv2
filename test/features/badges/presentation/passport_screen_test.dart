@@ -21,20 +21,20 @@ void main() {
 
   Widget app(Stream<BadgeCollection> stream, {bool shareOn = false}) =>
       ProviderScope(
-    overrides: [
-      badgeCollectionProvider.overrideWith((ref) => stream),
-      passportShareFlagProvider.overrideWith((ref) async => shareOn),
-      myPublicProfileProvider.overrideWith(
-        (ref) async =>
-            const PublicProfile(displayName: 'David', handle: 'mochoge'),
-      ),
-      for (final code in [1, 2, 3, 22])
-        countyBadgeDetailProvider(
-          code,
-        ).overrideWith((ref) async => const CountyBadgeDetail()),
-    ],
-    child: const MaterialApp(home: PassportScreen()),
-  );
+        overrides: [
+          badgeCollectionProvider.overrideWith((ref) => stream),
+          passportShareFlagProvider.overrideWith((ref) async => shareOn),
+          myPublicProfileProvider.overrideWith(
+            (ref) async =>
+                const PublicProfile(displayName: 'David', handle: 'mochoge'),
+          ),
+          for (final code in [1, 2, 3, 22])
+            countyBadgeDetailProvider(
+              code,
+            ).overrideWith((ref) async => const CountyBadgeDetail()),
+        ],
+        child: const MaterialApp(home: PassportScreen()),
+      );
 
   testWidgets('opens straight on the landing while the cover is off', (
     tester,
@@ -66,14 +66,16 @@ void main() {
     expect(find.text('COUNTY PASSPORT'), findsNothing);
   });
 
-  testWidgets('no Share button while the dashboard switch is off', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(Stream.value(collection)));
-    await tester.pump();
-    await tester.pump();
-    expect(find.byTooltip('Share your Passport'), findsNothing);
-  }, skip: passportShareAlwaysOn);
+  testWidgets(
+    'no Share button while the dashboard switch is off',
+    (tester) async {
+      await tester.pumpWidget(app(Stream.value(collection)));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byTooltip('Share your Passport'), findsNothing);
+    },
+    skip: passportShareAlwaysOn,
+  );
 
   testWidgets('the switch on shows Share, which opens the sheet', (
     tester,
@@ -86,7 +88,7 @@ void main() {
     await tester.tap(find.byTooltip('Share your Passport'));
     await tester.pumpAndSettle();
     expect(find.text('Share your Passport'), findsOneWidget);
-    expect(find.text('Your @mochoge always shows'), findsOneWidget);
+    expect(find.text('Show on image'), findsOneWidget);
     expect(find.text('Background art'), findsOneWidget);
   });
 }

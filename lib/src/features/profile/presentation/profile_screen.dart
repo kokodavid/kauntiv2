@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/connectivity_provider.dart';
-import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../design/app_colors.dart';
 import '../../app_version/application/app_update_providers.dart';
 import '../../auth/application/auth_providers.dart';
@@ -17,6 +16,7 @@ import '../application/public_profile_providers.dart';
 import '../application/trip_stats_providers.dart';
 import 'confirm_dialog.dart';
 import 'edit_profile_sheet.dart';
+import 'membership_sheet.dart';
 import 'profile_app_version.dart';
 import 'profile_county_badges.dart';
 import 'profile_feedback_tile.dart';
@@ -34,17 +34,20 @@ class ProfileScreen extends ConsumerWidget {
     this.onOpenJourneys,
     required this.onOpenSettings,
     required this.onOpenFeedback,
+    this.onOpenUpgrade,
     this.photosEntry,
   });
 
   final VoidCallback onOpenBadges;
   final VoidCallback? onOpenJourneys;
 
-  /// Opens the beta feedback form (the entry is only shown to testers).
+  /// Opens the beta feedback form (testers only).
   final VoidCallback onOpenFeedback;
 
-  /// The "My photos" entry, built in app/ (features do not import each
-  /// other). Null, or building nothing, while photo submissions are off.
+  /// Opens the Pro purchase screen from the Membership sheet.
+  final VoidCallback? onOpenUpgrade;
+
+  /// The "My photos" entry, built in app/; null while submissions are off.
   final WidgetBuilder? photosEntry;
 
   /// Pushes the in-app Settings screen (architecture §2: cross-feature
@@ -76,6 +79,7 @@ class ProfileScreen extends ConsumerWidget {
       onOpenJourneys: onOpenJourneys,
       onOpenSettings: onOpenSettings,
       onOpenFeedback: onOpenFeedback,
+      onOpenUpgrade: onOpenUpgrade,
       photosEntry: photosEntry,
     );
   }
@@ -88,6 +92,7 @@ class _ProfileContent extends ConsumerStatefulWidget {
     this.onOpenJourneys,
     required this.onOpenSettings,
     required this.onOpenFeedback,
+    this.onOpenUpgrade,
     this.photosEntry,
   });
 
@@ -95,6 +100,7 @@ class _ProfileContent extends ConsumerStatefulWidget {
   final VoidCallback? onOpenJourneys;
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenFeedback;
+  final VoidCallback? onOpenUpgrade;
   final WidgetBuilder? photosEntry;
 
   @override
@@ -231,12 +237,8 @@ class _ProfileContentState extends ConsumerState<_ProfileContent> {
             ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  14,
-                  16,
-                  AppBottomNav.clearance(context) + 8,
-                ),
+                // No bottom bar here: only a small gap under the version.
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                 children: [
                   ProfileProgressCard(
                     collection: badges,
@@ -258,7 +260,15 @@ class _ProfileContentState extends ConsumerState<_ProfileContent> {
                     style: ProfileTileStyle.dark,
                     onTap: _proUnavailable
                         ? () => unawaited(_refreshPro())
-                        : null,
+                        : pro == null
+                        ? null
+                        : () => unawaited(
+                            showMembershipSheet(
+                              context,
+                              pro,
+                              onUpgrade: widget.onOpenUpgrade,
+                            ),
+                          ),
                   ),
                   if (widget.onOpenJourneys != null)
                     Padding(

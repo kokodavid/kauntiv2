@@ -37,6 +37,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
     super.key,
     required this.onOpenLocationSettings,
     required this.onOpenInterests,
+    this.onOpenUpgrade,
     this.onOpenLocationDiagnostics,
     this.onOpenPushStatus,
     this.topSlot,
@@ -44,6 +45,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
   final Future<void> Function() onOpenLocationSettings;
   final VoidCallback onOpenInterests;
+
+  /// Opens the Pro purchase screen (wired by the app layer).
+  final VoidCallback? onOpenUpgrade;
   final VoidCallback? onOpenLocationDiagnostics;
   final VoidCallback? onOpenPushStatus;
 
@@ -116,7 +120,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       setWeekendIncludeNearby: controller.setWeekendIncludeNearby,
       setWeekendRadiusKm: controller.setWeekendRadiusKm,
       setSideQuestRadiusKm: controller.setSideQuestRadiusKm,
-      setLocationMode: controller.setLocationMode,
     );
 
     return Scaffold(
@@ -186,8 +189,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: 18),
               SettingsLocationSection(
-                settings: settings,
-                notifier: notifier,
                 onOpenLocationSettings: () =>
                     unawaited(widget.onOpenLocationSettings()),
               ),
@@ -210,7 +211,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   showModalBottomSheet<void>(
                     context: context,
                     isScrollControlled: true,
-                    builder: (_) => MembershipSheet(status: proStatus),
+                    builder: (_) => MembershipSheet(
+                      status: proStatus,
+                      onUpgrade: widget.onOpenUpgrade,
+                    ),
                   ),
                 ),
                 onOpenDataPrivacy: () => unawaited(

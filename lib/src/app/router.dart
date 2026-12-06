@@ -29,12 +29,14 @@ import '../features/profile/presentation/interests_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/settings_screen.dart';
 import '../features/trip_planner/presentation/saved_plans_screen.dart';
+import '../features/trip_plans/application/trip_plans_providers.dart';
 import '../features/trip_plans/presentation/add_to_trip_bar_item.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 import 'app_update_routes.dart';
 import 'detail_routes.dart';
 import 'dev_tool_routes.dart';
+import 'billing_routes.dart';
 import 'journey_place_routes.dart';
 import 'place_operators_routes.dart';
 import 'place_photos_routes.dart';
@@ -43,6 +45,7 @@ import 'push_routes.dart';
 import 'router_map_tab.dart';
 import 'router_redirect.dart';
 import 'startup_pages.dart';
+import 'trip_start_reminder_lifecycle.dart';
 import 'trips_tab.dart';
 
 part 'router.g.dart';
@@ -71,7 +74,11 @@ GoRouter appRouter(Ref ref) {
           // until start-up is done.
           child: PushLifecycle(
             onOpen: PushRoutes.open,
-            child: TripAlertLifecycle(child: AppShell(navigationShell: shell)),
+            child: TripStartReminderLifecycle(
+              child: TripAlertLifecycle(
+                child: AppShell(navigationShell: shell),
+              ),
+            ),
           ),
         ),
         branches: [
@@ -150,6 +157,7 @@ GoRouter appRouter(Ref ref) {
                 : null,
             onOpenSettings: () => context.push(AppRoutes.settings),
             onOpenFeedback: () => context.push(AppRoutes.feedback),
+            onOpenUpgrade: () => context.push(AppRoutes.upgrade),
             photosEntry: PlacePhotosRoutes.profileEntry,
           ),
         ),
@@ -184,6 +192,7 @@ GoRouter appRouter(Ref ref) {
             topSlot: const UpdateSettingsRow(),
             onOpenLocationSettings: DetailRoutes.openAppSettings,
             onOpenInterests: () => context.push(AppRoutes.interests),
+            onOpenUpgrade: () => context.push(AppRoutes.upgrade),
             onOpenLocationDiagnostics:
                 LocationDiagnostics.enabledFor(isDev: isDev)
                 ? () => context.push(AppRoutes.locationDiagnostics)
@@ -200,6 +209,7 @@ GoRouter appRouter(Ref ref) {
           builder: (context, state) => const LocationDiagnosticsScreen(),
         ),
       if (isDev) ...devToolRoutes,
+      ...billingRoutes,
       ...planRoutes,
       GoRoute(
         path: AppRoutes.savedPlans,
@@ -219,20 +229,26 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/place/:id',
-        builder: (context, state) => PlaceDetailScreen(
-          placeId: state.pathParameters['id']!,
-          actions: DetailRoutes.actions!,
-          onGetRoute: JourneyPlaceRoutes.open,
-          photos: PlacePhotosRoutes.placeSection,
-          addToTrip: (context, place) => AddToTripBarItem(
-            placeId: place.id,
-            placeName: place.title,
-            onOpenPlan: (context, id) => context.push(AppRoutes.plan(id)),
+        builder: (context, state) => Consumer(
+          // Add to trip leaves the floating bar while the planner is off.
+          builder: (context, ref, _) => PlaceDetailScreen(
+            placeId: state.pathParameters['id']!,
+            actions: DetailRoutes.actions!,
+            onGetRoute: JourneyPlaceRoutes.open,
+            photos: PlacePhotosRoutes.placeSection,
+            addToTrip: (ref.watch(tripPlansEnabledProvider).value ?? false)
+                ? (context, place) => AddToTripBarItem(
+                    placeId: place.id,
+                    placeName: place.title,
+                    onOpenPlan: (context, id) =>
+                        context.push(AppRoutes.plan(id)),
+                  )
+                : null,
+            checkIn: (context, place) =>
+                PlaceCheckInBarItem(placeId: place.id, placeName: place.title),
+            addPhoto: PlacePhotosRoutes.addPhotoBarItem,
+            operators: PlaceOperatorsRoutes.placeSection,
           ),
-          checkIn: (context, place) =>
-              PlaceCheckInBarItem(placeId: place.id, placeName: place.title),
-          addPhoto: PlacePhotosRoutes.addPhotoBarItem,
-          operators: PlaceOperatorsRoutes.placeSection,
         ),
       ),
     ],

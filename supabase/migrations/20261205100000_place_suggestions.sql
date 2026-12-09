@@ -33,6 +33,9 @@ create table if not exists public.place_suggestions (
   county_id smallint not null references public.counties(id),
   note text check (char_length(note) <= 280),
   location_help text check (char_length(location_help) <= 500),
+  -- A Google Maps share link: the fastest way for a reviewer to find the place.
+  map_link text check (map_link is null or (char_length(map_link) <= 500
+    and map_link ~* '^https://(www\.)?(maps\.google\.[a-z.]+|google\.[a-z.]+/maps|maps\.app\.goo\.gl|goo\.gl/maps)(/|\?|$)')),
   photo_path text not null unique,
   thumb_path text not null unique,
   width integer not null check (width between 1 and 1600),
@@ -67,6 +70,16 @@ create table if not exists public.place_suggestions (
     (exif_lat is not null and exif_lng is not null and exif_lat between -90 and 90
       and exif_lng between -180 and 180))
 );
+-- Re-runnable on a database that already has the first version of the table.
+alter table public.place_suggestions add column if not exists map_link text;
+do $$ begin
+  if not exists (select 1 from pg_constraint
+      where conrelid='public.place_suggestions'::regclass and conname='place_suggestions_map_link_check') then
+    alter table public.place_suggestions add constraint place_suggestions_map_link_check
+      check (map_link is null or (char_length(map_link) <= 500
+        and map_link ~* '^https://(www\.)?(maps\.google\.[a-z.]+|google\.[a-z.]+/maps|maps\.app\.goo\.gl|goo\.gl/maps)(/|\?|$)'));
+  end if;
+end $$;
 create index if not exists place_suggestions_queue on public.place_suggestions(status, created_at);
 create index if not exists place_suggestions_user on public.place_suggestions(user_id, created_at desc);
 create unique index if not exists place_suggestions_photo on public.place_suggestions(user_id, content_hash)
@@ -74,6 +87,26 @@ create unique index if not exists place_suggestions_photo on public.place_sugges
 alter table public.place_suggestions enable row level security;
 revoke all on public.place_suggestions from public, anon, authenticated;
 grant all on public.place_suggestions to service_role;
+
+-- Extra photos (slots 2-5). The cover photo and its hash stay on place_suggestions
+-- so every existing check on the cover keeps working unchanged.
+create table if not exists public.place_suggestion_photos (
+  id uuid primary key default gen_random_uuid(),
+  suggestion_id uuid not null references public.place_suggestions(id) on delete cascade,
+  slot smallint not null check (slot between 2 and 5),
+  photo_path text not null unique,
+  thumb_path text not null unique,
+  width integer not null check (width between 1 and 1600),
+  height integer not null check (height between 1 and 1600),
+  content_hash text not null check (content_hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  check (greatest(width, height) >= 800),
+  unique (suggestion_id, slot),
+  unique (suggestion_id, content_hash)
+);
+alter table public.place_suggestion_photos enable row level security;
+revoke all on public.place_suggestion_photos from public, anon, authenticated;
+grant all on public.place_suggestion_photos to service_role;
 
 create table if not exists public.place_suggestion_review_events (
   id bigint generated always as identity primary key,
@@ -146,6 +179,8 @@ begin
     or not exists(select 1 from public.place_types where key=p_data->>'type' and active)
     or not exists(select 1 from public.counties where id=county)
     or char_length(btrim(coalesce(p_data->>'name',''))) not between 3 and 120
+    or (nullif(btrim(coalesce(p_data->>'map_link','')),'') is not null
+        and btrim(p_data->>'map_link') !~* '^https://(www\.)?(maps\.google\.[a-z.]+|google\.[a-z.]+/maps|maps\.app\.goo\.gl|goo\.gl/maps)(/|\?|$)')
     then raise exception 'invalid_input'; end if;
   if (select count(*) from public.place_suggestions where user_id=p_user
       and status in ('pending','needs_location')) >= 3 then raise exception 'too_many_pending'; end if;
@@ -168,10 +203,11 @@ begin
   select coalesce(jsonb_agg(to_jsonb(m)), '[]') into matches from
     (select * from public.place_similar_core(p_data->>'name',coalesce(pin_lat,photo_lat),
        coalesce(pin_lng,photo_lng),300,null) limit 3) m;
-  insert into public.place_suggestions(id,user_id,name,type,county_id,note,location_help,
+  insert into public.place_suggestions(id,user_id,name,type,county_id,note,location_help,map_link,
     photo_path,thumb_path,width,height,content_hash,submit_lat,submit_lng,submit_accuracy,
     exif_lat,exif_lng,exif_taken_at,signals)
   values(p_id,p_user,btrim(p_data->>'name'),p_data->>'type',county,p_data->>'note',p_data->>'location_help',
+    nullif(btrim(coalesce(p_data->>'map_link','')),''),
     p_data->>'photo_path',p_data->>'thumb_path',(p_data->>'width')::int,(p_data->>'height')::int,
     p_data->>'content_hash',pin_lat,pin_lng,(p_data->>'submit_accuracy')::double precision,
     photo_lat,photo_lng,p_data->>'exif_taken_at',jsonb_build_object('matches',matches,
@@ -184,7 +220,15 @@ create or replace function public.my_place_suggestions()
 returns jsonb language sql stable security definer set search_path=public as $$
   select coalesce(jsonb_agg(to_jsonb(r)), '[]') from (
     select s.id,s.name,s.type,s.county_id,c.name county_name,s.status,s.reject_reason,
-      s.created_at,s.reviewed_at,
+      s.created_at,s.reviewed_at,s.note,s.location_help,
+      (s.map_link is not null) has_map_link,s.map_link,
+      case when s.status in ('pending','needs_location') then (
+        select coalesce(jsonb_agg(x.thumb_path order by x.slot),'[]'::jsonb)
+        from public.place_suggestion_photos x where x.suggestion_id=s.id) else '[]'::jsonb end extra_thumbs,
+      1+(select count(*) from public.place_suggestion_photos x where x.suggestion_id=s.id)::int photo_count,
+      -- The user's own cover thumbnail while the private file exists, then the public copy.
+      case when s.status in ('pending','needs_location') then s.thumb_path end thumb_path,
+      case when s.status='approved' then s.published_image_url end image_url,
       case when p.status='reviewed' and p.archived_at is null then p.id end published_place_id,
       (s.reviewed_at is not null and (s.result_seen_at is null or s.reviewed_at>s.result_seen_at)) unseen
     from public.place_suggestions s join public.counties c on c.id=s.county_id
@@ -195,6 +239,41 @@ returns jsonb language sql stable security definer set search_path=public as $$
   ) r;
 $$;
 
+-- Service-only: attaches one extra photo to the caller's open suggestion.
+-- Retrying the same photo returns the stored one, so a lost response is safe.
+create or replace function public.add_place_suggestion_photo(p_user uuid, p_id uuid, p_data jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare s public.place_suggestions; kept public.place_suggestion_photos;
+  fresh public.place_suggestion_photos; next_slot smallint;
+begin
+  if p_user is null or p_id is null then raise exception 'Sign in' using errcode='42501'; end if;
+  select * into s from public.place_suggestions where id=p_id and user_id=p_user for update;
+  if not found then raise exception 'Suggestion unavailable' using errcode='42501'; end if;
+  if s.status not in ('pending','needs_location') then raise exception 'invalid_input'; end if;
+  if coalesce(p_data->>'content_hash','') !~ '^[0-9a-f]{64}$' then raise exception 'invalid_input'; end if;
+  select * into kept from public.place_suggestion_photos
+    where suggestion_id=p_id and content_hash=p_data->>'content_hash';
+  if found then return jsonb_build_object('id',kept.id,'photo_path',kept.photo_path); end if;
+  if s.content_hash = p_data->>'content_hash' or exists(
+    select 1 from public.place_suggestions o where o.user_id=p_user and o.id<>p_id
+      and o.content_hash=p_data->>'content_hash' and o.status in ('pending','needs_location','approved')
+  ) then raise exception 'duplicate_photo'; end if;
+  if (select count(*) from public.place_suggestion_photos where suggestion_id=p_id) >= 4 then
+    raise exception 'too_many_photos'; end if;
+  if greatest((p_data->>'width')::int,(p_data->>'height')::int) < 800
+    or (p_data->>'width')::int > 1600 or (p_data->>'height')::int > 1600 then raise exception 'image_too_small'; end if;
+  if p_data->>'photo_path' not like p_user::text||'/'||p_id::text||'/%'
+    or p_data->>'thumb_path' not like p_user::text||'/'||p_id::text||'/%'
+    or not exists(select 1 from storage.objects where bucket_id='place-suggestion-photos' and name=p_data->>'photo_path')
+    or not exists(select 1 from storage.objects where bucket_id='place-suggestion-photos' and name=p_data->>'thumb_path')
+  then raise exception 'upload_missing'; end if;
+  select coalesce(max(slot),1)+1 into next_slot from public.place_suggestion_photos where suggestion_id=p_id;
+  insert into public.place_suggestion_photos(suggestion_id,slot,photo_path,thumb_path,width,height,content_hash)
+  values(p_id,next_slot,p_data->>'photo_path',p_data->>'thumb_path',(p_data->>'width')::int,
+    (p_data->>'height')::int,p_data->>'content_hash') returning * into fresh;
+  return jsonb_build_object('id',fresh.id,'photo_path',fresh.photo_path);
+end $$;
+
 create or replace function public.manage_my_place_suggestion(p_id uuid, p_action text)
 returns void language plpgsql security definer set search_path=public as $$
 declare s public.place_suggestions;
@@ -204,7 +283,9 @@ begin
   if p_action='withdraw' and s.status in ('pending','needs_location') then
     update public.place_suggestions set status='withdrawn' where id=p_id;
     update public.place_suggestion_file_cleanup set eligible_at=now()
-      where bucket='place-suggestion-photos' and path in (s.photo_path,s.thumb_path);
+      where bucket='place-suggestion-photos' and (path in (s.photo_path,s.thumb_path)
+        or path in (select photo_path from public.place_suggestion_photos where suggestion_id=p_id)
+        or path in (select thumb_path from public.place_suggestion_photos where suggestion_id=p_id));
   elsif p_action='dismiss' and s.status='rejected' then
     update public.place_suggestions set dismissed_at=now() where id=p_id;
   elsif p_action='seen' then
@@ -219,7 +300,11 @@ begin
   if coalesce(public.current_admin_role() in ('owner','admin','editor'),false) is not true then
     raise exception 'Reviewer access required' using errcode='42501'; end if;
   select coalesce(jsonb_agg(to_jsonb(r)), '[]') into result from (
-    select s.*, c.name county_name,q.handle from public.place_suggestions s
+    select s.*, c.name county_name,q.handle,
+      (select coalesce(jsonb_agg(jsonb_build_object('id',ph.id,'slot',ph.slot,'photo_path',ph.photo_path,
+        'thumb_path',ph.thumb_path,'width',ph.width,'height',ph.height) order by ph.slot),'[]')
+        from public.place_suggestion_photos ph where ph.suggestion_id=s.id) extra_photos
+    from public.place_suggestions s
     join public.counties c on c.id=s.county_id
     left join public.quest_public_profiles q on q.user_id=s.user_id
     where s.status <> 'withdrawn' and (p_status is null or s.status=p_status)
@@ -230,8 +315,11 @@ end $$;
 
 -- Finalization is service-only so callers cannot bypass image validation/copying.
 -- p_reviewer is resolved by auth.getUser() in the edge function.
+-- The first version had no p_extra argument; drop it so PostgREST never sees two overloads.
+drop function if exists public.review_place_suggestion(uuid,uuid,text,jsonb,text,text,text);
 create or replace function public.review_place_suggestion(p_id uuid,p_reviewer uuid,p_action text,
-  p_place jsonb default '{}',p_image_url text default null,p_thumbnail_url text default null,p_reason text default null)
+  p_place jsonb default '{}',p_image_url text default null,p_thumbnail_url text default null,p_reason text default null,
+  p_extra jsonb default '[]')
 returns jsonb language plpgsql security definer set search_path=public,extensions as $$
 declare s public.place_suggestions; target uuid := gen_random_uuid(); handle text; duplicate_id uuid;
   latitude double precision := (p_place->>'lat')::double precision;
@@ -258,7 +346,9 @@ begin
       or not exists(select 1 from public.place_types where key=p_place->>'type' and active)
       or coalesce(p_place->>'verification_source','') !~ '^https://[^[:space:]]+$'
       or p_place->>'verified_public_place' is distinct from 'true'
-      or p_image_url is null or p_thumbnail_url is null then raise exception 'Verify place, source and county pin before approval'; end if;
+      or p_image_url is null or p_thumbnail_url is null
+      or jsonb_typeof(coalesce(p_extra,'[]'::jsonb)) <> 'array'
+      or jsonb_array_length(coalesce(p_extra,'[]'::jsonb)) > 4 then raise exception 'Verify place, source and county pin before approval'; end if;
     -- Serialize community approvals so concurrent suggestions cannot both pass dedup.
     perform pg_advisory_xact_lock(61205,1);
     select id into duplicate_id from public.place_similar_core(p_place->>'name',latitude,longitude,150,null)
@@ -275,6 +365,15 @@ begin
       source,source_url,licence,attribution,external_id,last_verified_at)
     values(target,0,p_image_url,p_thumbnail_url,s.width,s.height,'kaunti47_user','https://kaunti47.com',
       'Contributor grant to Kaunti47',case when handle is null then null else '@'||handle end,p_id::text,current_date);
+    -- Reviewer-chosen extra photos follow the cover in the order they were sent.
+    insert into public.place_images(place_id,sort_order,image_url,thumbnail_url,width,height,
+      source,source_url,licence,attribution,external_id,last_verified_at)
+    select target,(row_number() over (order by ph.slot))::int,x->>'image_url',x->>'thumbnail_url',ph.width,ph.height,
+      'kaunti47_user','https://kaunti47.com','Contributor grant to Kaunti47',
+      case when handle is null then null else '@'||handle end,p_id::text||':'||ph.slot,current_date
+    from jsonb_array_elements(coalesce(p_extra,'[]'::jsonb)) x
+    join public.place_suggestion_photos ph on ph.id=(x->>'id')::uuid and ph.suggestion_id=p_id
+    where x->>'image_url' is not null and x->>'thumbnail_url' is not null;
     update public.place_suggestions set status='approved',published_place_id=target,published_image_url=p_image_url,
       reject_reason=null,reviewed_by=p_reviewer,reviewed_at=now(),verification_source=p_place->>'verification_source'
       where id=p_id;
@@ -283,7 +382,9 @@ begin
     values(p_id,p_reviewer,p_action,p_reason);
   if p_action <> 'needs_location' then
     update public.place_suggestion_file_cleanup set eligible_at=now()
-      where bucket='place-suggestion-photos' and path in(s.photo_path,s.thumb_path);
+      where bucket='place-suggestion-photos' and (path in(s.photo_path,s.thumb_path)
+        or path in (select photo_path from public.place_suggestion_photos where suggestion_id=p_id)
+        or path in (select thumb_path from public.place_suggestion_photos where suggestion_id=p_id));
   end if;
   return jsonb_build_object('id',case when p_action='approve' then target else p_id end,'image_url',p_image_url);
 end $$;
@@ -302,7 +403,10 @@ returns table(bucket text,path text) language sql stable security definer set se
   where f.eligible_at < now() and (
     (f.bucket='place-suggestion-photos' and not exists (
       select 1 from public.place_suggestions s where s.status in ('pending','needs_location')
-      and f.path in (s.photo_path,s.thumb_path)))
+      and f.path in (s.photo_path,s.thumb_path))
+      and not exists (
+      select 1 from public.place_suggestion_photos ph join public.place_suggestions s on s.id=ph.suggestion_id
+      where s.status in ('pending','needs_location') and f.path in (ph.photo_path,ph.thumb_path)))
     or (f.bucket='place-images' and not exists (
       select 1 from public.place_images i where
         right(i.image_url,length(f.path)+1)='/'||f.path or right(i.thumbnail_url,length(f.path)+1)='/'||f.path))
@@ -327,9 +431,11 @@ grant execute on function public.pending_place_suggestion_count_dashboard() to a
 
 -- No PUBLIC execute defaults, including service-only helpers.
 revoke all on function public.submit_place_suggestion(uuid,uuid,jsonb) from public,anon,authenticated;
-revoke all on function public.review_place_suggestion(uuid,uuid,text,jsonb,text,text,text) from public,anon,authenticated;
+revoke all on function public.review_place_suggestion(uuid,uuid,text,jsonb,text,text,text,jsonb) from public,anon,authenticated;
+revoke all on function public.add_place_suggestion_photo(uuid,uuid,jsonb) from public,anon,authenticated;
+grant execute on function public.add_place_suggestion_photo(uuid,uuid,jsonb) to service_role;
 grant execute on function public.submit_place_suggestion(uuid,uuid,jsonb) to service_role;
-grant execute on function public.review_place_suggestion(uuid,uuid,text,jsonb,text,text,text) to service_role;
+grant execute on function public.review_place_suggestion(uuid,uuid,text,jsonb,text,text,text,jsonb) to service_role;
 revoke all on function public.my_place_suggestions(),public.manage_my_place_suggestion(uuid,text),
   public.list_place_suggestions_dashboard(text),public.set_place_suggestions_enabled_dashboard(boolean) from public,anon;
 grant execute on function public.my_place_suggestions(),public.manage_my_place_suggestion(uuid,text),

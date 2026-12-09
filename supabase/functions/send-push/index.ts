@@ -1,5 +1,5 @@
 // Sends queued push events (and the email fallback for them).
-// Called every minute by pg_cron/pg_net with the service role key, and by the
+// Called every minute by pg_cron/pg_net with the vault push_cron_secret, and by the
 // dashboard right after "send test to my phone". Safe to call repeatedly: work
 // is claimed in the database, caps, quiet hours and opt-outs are enforced there.
 
@@ -32,8 +32,9 @@ type Claimed = {
   first_name: string | null
 }
 
-// The cron job sends the service role key; the dashboard sends an owner,
-// admin or editor session.
+// The cron job sends a dedicated secret kept in the database vault (checked
+// through push_cron_secret_ok, so it never depends on which service key format
+// the project uses); the dashboard sends an owner, admin or editor session.
 async function authorise(request: Request) {
   const url = Deno.env.get('SUPABASE_URL')
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
@@ -42,6 +43,11 @@ async function authorise(request: Request) {
   if (!url || !anonKey || !serviceKey || !authorization) throw new Error('Not configured')
   const service = createClient(url, serviceKey, { auth: { persistSession: false } })
   if (authorization === `Bearer ${serviceKey}`) return service
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : ''
+  if (token) {
+    const { data: ok } = await service.rpc('push_cron_secret_ok', { p_secret: token })
+    if (ok === true) return service
+  }
   const userClient = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } })
   const { data: user, error } = await userClient.auth.getUser()
   if (error || !user.user) throw new Error('Unauthorized')

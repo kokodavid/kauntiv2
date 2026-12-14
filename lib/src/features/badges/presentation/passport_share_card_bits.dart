@@ -12,11 +12,7 @@ const _legendLevels = [
 /// One row per level the traveller has (count, colour, name), each on a
 /// single line; levels with nothing are left out.
 class _Legend extends StatelessWidget {
-  const _Legend({
-    required this.book,
-    this.onPhoto = false,
-    this.dense = false,
-  });
+  const _Legend({required this.book, this.onPhoto = false, this.dense = false});
 
   final PassportBook book;
   final bool onPhoto;

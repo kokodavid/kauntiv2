@@ -102,13 +102,15 @@ class _DetailState extends ConsumerState<SuggestionDetailScreen> {
               if (row.type != null) ('Type', PlaceType.of(row.type!).label),
               ('Photos', '${row.photoCount}'),
               if (row.note != null) ('Your note', row.note!),
-              if (row.locationHelp != null) ('How to find it', row.locationHelp!),
+              if (row.locationHelp != null)
+                ('How to find it', row.locationHelp!),
             ],
             footer: row.mapLink == null
                 ? null
                 : TextButton.icon(
-                    onPressed: () =>
-                        unawaited(AppExternalLinks.open(Uri.parse(row.mapLink!))),
+                    onPressed: () => unawaited(
+                      AppExternalLinks.open(Uri.parse(row.mapLink!)),
+                    ),
                     icon: const Icon(Icons.place_outlined, size: 18),
                     label: const Text('Open the map link you shared'),
                   ),

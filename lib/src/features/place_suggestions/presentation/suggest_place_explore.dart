@@ -34,7 +34,11 @@ class SuggestPlaceAction extends ConsumerWidget {
 
 /// Offered under a search that found nothing, with the typed name carried over.
 class SuggestFromSearch extends ConsumerWidget {
-  const SuggestFromSearch({super.key, required this.query, required this.onTap});
+  const SuggestFromSearch({
+    super.key,
+    required this.query,
+    required this.onTap,
+  });
   final String query;
   final VoidCallback onTap;
   @override

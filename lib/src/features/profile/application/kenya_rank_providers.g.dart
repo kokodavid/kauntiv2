@@ -69,12 +69,7 @@ const kenyaRankProvider = KenyaRankProvider._();
 /// simply stays hidden rather than showing an error.
 
 final class KenyaRankProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<int?>,
-          int?,
-          FutureOr<int?>
-        >
+    extends $FunctionalProvider<AsyncValue<int?>, int?, FutureOr<int?>>
     with $FutureModifier<int?>, $FutureProvider<int?> {
   /// The signed-in account's Trip count / distance stats, for Profile's
   /// progress card. Offline it is the copy from the last

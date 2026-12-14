@@ -7,8 +7,14 @@ void main() {
   test('accepts Google Maps share links and rejects everything else', () {
     expect(isGoogleMapsLink('https://maps.app.goo.gl/abc123'), isTrue);
     expect(isGoogleMapsLink('https://goo.gl/maps/xyz'), isTrue);
-    expect(isGoogleMapsLink('https://www.google.com/maps/@-1.29,36.82,15z'), isTrue);
-    expect(isGoogleMapsLink('https://www.google.com/maps?q=-1.29,36.82'), isTrue);
+    expect(
+      isGoogleMapsLink('https://www.google.com/maps/@-1.29,36.82,15z'),
+      isTrue,
+    );
+    expect(
+      isGoogleMapsLink('https://www.google.com/maps?q=-1.29,36.82'),
+      isTrue,
+    );
     expect(isGoogleMapsLink(' https://maps.google.com/?q=Karura '), isTrue);
     expect(isGoogleMapsLink('http://maps.app.goo.gl/abc'), isFalse);
     expect(isGoogleMapsLink('https://evil.example/maps'), isFalse);

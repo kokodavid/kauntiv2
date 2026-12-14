@@ -4,11 +4,22 @@ import '../../../design/app_colors.dart';
 import '../domain/place_suggestion.dart';
 
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
-String suggestionDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+String suggestionDate(DateTime d) =>
+    '${d.day} ${_months[d.month - 1]} ${d.year}';
 
 /// Pill fill and text colours for a suggestion status.
 (Color, Color) suggestionPillColors(String status) => switch (status) {
@@ -18,10 +29,7 @@ String suggestionDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}
     AppColors.accent,
   ),
   'rejected' => (AppColors.secondaryFill, AppColors.mutedForeground),
-  _ => (
-    AppColors.pendingFill.withValues(alpha: 0.16),
-    const Color(0xFF92400E),
-  ),
+  _ => (AppColors.pendingFill.withValues(alpha: 0.16), const Color(0xFF92400E)),
 };
 
 class SuggestionStatusPill extends StatelessWidget {

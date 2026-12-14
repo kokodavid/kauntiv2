@@ -29,7 +29,10 @@ class OperatorService {
       priceNote: _clean(json['price_note']),
       durationText: _clean(json['duration_text']),
       includes: includes is List
-          ? [for (final item in includes) if (item is String) item]
+          ? [
+              for (final item in includes)
+                if (item is String) item,
+            ]
           : const [],
       coverImageUrl: imageUrl(_clean(json['cover_image_path'])),
     );

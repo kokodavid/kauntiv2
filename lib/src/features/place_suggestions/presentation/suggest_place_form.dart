@@ -120,7 +120,8 @@ class _SuggestionFormState extends ConsumerState<SuggestionForm> {
       error: _photoError,
       onAdd: _pick,
       onRemove: (i) => setState(() => _photos.removeAt(i)),
-      onMakeCover: (i) => setState(() => _photos.insert(0, _photos.removeAt(i))),
+      onMakeCover: (i) =>
+          setState(() => _photos.insert(0, _photos.removeAt(i))),
     ),
     1 => SuggestPlaceDetails(
       name: _name,

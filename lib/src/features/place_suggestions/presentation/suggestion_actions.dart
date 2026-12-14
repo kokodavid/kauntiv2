@@ -74,7 +74,9 @@ class _SuggestionActionsState extends ConsumerState<SuggestionActions> {
         if (_error != null)
           Text(
             _error!,
-            style: AppTypeScale.body.copyWith(color: AppColors.justUnlockedFill),
+            style: AppTypeScale.body.copyWith(
+              color: AppColors.justUnlockedFill,
+            ),
           ),
         if (row.placeId != null)
           _Button(

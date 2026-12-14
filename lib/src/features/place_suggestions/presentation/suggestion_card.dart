@@ -20,8 +20,12 @@ class SuggestionCard extends StatelessWidget {
 
   String get _sent {
     final sent = row.createdAt;
-    final photos = '${row.photoCount} ${row.photoCount == 1 ? 'photo' : 'photos'}';
-    return [if (sent != null) 'Sent ${suggestionDate(sent)}', photos].join(' · ');
+    final photos =
+        '${row.photoCount} ${row.photoCount == 1 ? 'photo' : 'photos'}';
+    return [
+      if (sent != null) 'Sent ${suggestionDate(sent)}',
+      photos,
+    ].join(' · ');
   }
 
   @override

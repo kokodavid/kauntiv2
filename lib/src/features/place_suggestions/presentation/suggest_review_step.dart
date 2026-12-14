@@ -114,8 +114,7 @@ class SuggestReviewStep extends StatelessWidget {
           title: photos.length > 1
               ? 'These photos are mine to share'
               : 'This photo is mine to share',
-          body:
-              photos.length > 1
+          body: photos.length > 1
               ? 'I took these photos (or have the right to share them) and '
                     'allow Kaunti47 to show them, credited to my username.'
               : 'I took this photo (or have the right to share it) and allow '

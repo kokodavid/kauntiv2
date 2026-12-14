@@ -45,7 +45,10 @@ class SupabasePlaceOperatorsRepository implements PlaceOperatorsRepository {
   @override
   Future<List<PlaceOperator>> forPlace(String placeId) async {
     final data = await client
-        .rpc<dynamic>('get_place_operators_for_place', params: {'p_place_id': placeId})
+        .rpc<dynamic>(
+          'get_place_operators_for_place',
+          params: {'p_place_id': placeId},
+        )
         .timeout(_timeout);
     return _parse(data);
   }

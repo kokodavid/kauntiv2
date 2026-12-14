@@ -24,7 +24,10 @@ void main() {
 
   group('call', () {
     test('builds a tel link with a plus', () {
-      expect(OperatorContact.call('0700000000').toString(), 'tel:+254700000000');
+      expect(
+        OperatorContact.call('0700000000').toString(),
+        'tel:+254700000000',
+      );
     });
 
     test('is null without a number', () {
@@ -34,7 +37,10 @@ void main() {
 
   group('website', () {
     test('adds https when the scheme is missing', () {
-      expect(OperatorContact.website('safari.co.ke')!.toString(), 'https://safari.co.ke');
+      expect(
+        OperatorContact.website('safari.co.ke')!.toString(),
+        'https://safari.co.ke',
+      );
     });
 
     test('keeps http and https links', () {

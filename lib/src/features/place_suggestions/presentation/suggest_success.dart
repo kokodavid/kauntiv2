@@ -19,10 +19,7 @@ class SuggestSuccess extends StatelessWidget {
   final VoidCallback onOpenMine, onDone;
 
   static const _steps = [
-    (
-      'We check it',
-      'Location, county and whether it is already listed.',
-    ),
+    ('We check it', 'Location, county and whether it is already listed.'),
     (
       'You get the result',
       'Follow it in My suggestions. We may ask you to confirm the location.',
@@ -46,7 +43,11 @@ class SuggestSuccess extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: AppColors.green.withValues(alpha: 0.12),
                 ),
-                child: const Icon(Icons.check, size: 36, color: AppColors.green),
+                child: const Icon(
+                  Icons.check,
+                  size: 36,
+                  color: AppColors.green,
+                ),
               ),
               const Text(
                 "Thanks! We'll review it",
@@ -75,7 +76,9 @@ class SuggestSuccess extends StatelessWidget {
                       : '$missedPhotos extra photos could not be uploaded. '
                             'The rest were sent.',
                   textAlign: TextAlign.center,
-                  style: AppTypeScale.body.copyWith(color: AppColors.mutedForeground),
+                  style: AppTypeScale.body.copyWith(
+                    color: AppColors.mutedForeground,
+                  ),
                 ),
               const SizedBox(height: 6),
               Container(

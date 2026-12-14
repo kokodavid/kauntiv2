@@ -83,7 +83,9 @@ class PlaceSuggestion {
     thumbPath: row['thumb_path'] as String?,
     imageUrl: row['image_url'] as String?,
     createdAt: DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal(),
-    reviewedAt: DateTime.tryParse(row['reviewed_at'] as String? ?? '')?.toLocal(),
+    reviewedAt: DateTime.tryParse(
+      row['reviewed_at'] as String? ?? '',
+    )?.toLocal(),
     note: _text(row['note']),
     locationHelp: _text(row['location_help']),
     mapLink: row['map_link'] as String?,

@@ -35,7 +35,11 @@ void main() {
 
   testWidgets('several photos show the cover and a count', (tester) async {
     await tester.pumpWidget(
-      _step([SuggestionPhoto(_png), SuggestionPhoto(_png), SuggestionPhoto(_png)]),
+      _step([
+        SuggestionPhoto(_png),
+        SuggestionPhoto(_png),
+        SuggestionPhoto(_png),
+      ]),
     );
     expect(find.text('Cover'), findsOneWidget);
     expect(find.textContaining('3 of 5 photos'), findsOneWidget);
@@ -44,10 +48,10 @@ void main() {
   testWidgets('tapping a thumbnail makes it the cover', (tester) async {
     int? chosen;
     await tester.pumpWidget(
-      _step(
-        [SuggestionPhoto(_png), SuggestionPhoto(_png)],
-        onCover: (i) => chosen = i,
-      ),
+      _step([
+        SuggestionPhoto(_png),
+        SuggestionPhoto(_png),
+      ], onCover: (i) => chosen = i),
     );
     await tester.tap(find.bySemanticsLabel('Make this the cover photo'));
     expect(chosen, 1);
@@ -55,7 +59,9 @@ void main() {
 
   testWidgets('add button disappears at the photo limit', (tester) async {
     await tester.pumpWidget(
-      _step([for (var i = 0; i < maxSuggestionPhotos; i++) SuggestionPhoto(_png)]),
+      _step([
+        for (var i = 0; i < maxSuggestionPhotos; i++) SuggestionPhoto(_png),
+      ]),
     );
     expect(find.bySemanticsLabel('Add another photo'), findsNothing);
   });

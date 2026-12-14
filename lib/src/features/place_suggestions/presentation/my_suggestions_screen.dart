@@ -24,7 +24,8 @@ class MySuggestionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authUserIdProvider);
     final owner = auth.value;
-    final hasRows = owner != null &&
+    final hasRows =
+        owner != null &&
         ref.watch(mySuggestionsProvider(owner)).value?.isNotEmpty == true;
     final canSuggest = ref.watch(placeSuggestionsEnabledProvider).value == true;
     return Scaffold(

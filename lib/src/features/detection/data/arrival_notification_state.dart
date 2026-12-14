@@ -73,14 +73,13 @@ class ArrivalNotificationState {
   /// claim notification (scheduled from the background too) never fires for
   /// one of them.
   Future<Set<int>> claimedCounties() async => {
-    for (final code in (await _fresh()).getStringList(_claimedKey) ?? const <String>[])
+    for (final code
+        in (await _fresh()).getStringList(_claimedKey) ?? const <String>[])
       ?int.tryParse(code),
   };
 
-  Future<void> setClaimedCounties(Set<int> codes) async =>
-      (await _fresh()).setStringList(_claimedKey, [
-        for (final code in codes) '$code',
-      ]);
+  Future<void> setClaimedCounties(Set<int> codes) async => (await _fresh())
+      .setStringList(_claimedKey, [for (final code in codes) '$code']);
 
   Future<void> setEnabled(bool value) async =>
       (await _fresh()).setBool(_enabledKey, value);

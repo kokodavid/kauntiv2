@@ -228,6 +228,7 @@ class _AddSmall extends StatelessWidget {
     ),
   );
 }
+
 class _AddTile extends StatelessWidget {
   const _AddTile({required this.busy, required this.onTap});
   final bool busy;

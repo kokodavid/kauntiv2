@@ -30,6 +30,7 @@ abstract final class PlaceSuggestionsRoutes {
       ),
     ),
   ];
+
   /// What Explore needs to offer suggesting: the header button and the
   /// prompt under an empty search (which carries the typed name over).
   static ExploreSuggest get explore => ExploreSuggest(
@@ -104,11 +105,8 @@ abstract final class PlaceSuggestionsRoutes {
     onOpenPlace: (id) => context.push(AppRoutes.place(id)),
     onSuggest: () => open(context, suggestPath),
   );
-  static Widget suggest(
-    BuildContext context,
-    int? countyId,
-    String? name,
-  ) => SuggestPlaceScreen(
+  static Widget suggest(BuildContext context, int? countyId, String? name) =>
+      SuggestPlaceScreen(
         countyId: countyId,
         initialName: name,
         onOpenPlace: (id) => context.push(AppRoutes.place(id)),

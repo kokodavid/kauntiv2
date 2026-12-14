@@ -66,9 +66,9 @@ class _TypeSheetState extends State<_TypeSheet> {
                 children: [
                   const Text('Place type', style: AppTypeScale.sectionTitle),
                   TextField(
-                    decoration: suggestionInput('Search types').copyWith(
-                      prefixIcon: const Icon(Icons.search, size: 20),
-                    ),
+                    decoration: suggestionInput(
+                      'Search types',
+                    ).copyWith(prefixIcon: const Icon(Icons.search, size: 20)),
                     textInputAction: TextInputAction.search,
                     onChanged: (v) => setState(() => _query = v),
                   ),
@@ -122,9 +122,8 @@ class _TypeSheetState extends State<_TypeSheet> {
                                               color: AppColors.accent,
                                             )
                                           : null,
-                                      onTap: () => Navigator.of(
-                                        context,
-                                      ).pop(type.key),
+                                      onTap: () =>
+                                          Navigator.of(context).pop(type.key),
                                     ),
                                 ],
                               ),

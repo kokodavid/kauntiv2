@@ -77,8 +77,7 @@ class OperatorCard extends StatelessWidget {
               ),
             ),
           ],
-          for (final service in operator.services)
-            _tile(service),
+          for (final service in operator.services) _tile(service),
           if (whatsapp != null || call != null || web != null) ...[
             const SizedBox(height: 12),
             Wrap(
@@ -89,11 +88,8 @@ class OperatorCard extends StatelessWidget {
                   _ContactButton(
                     label: 'WhatsApp',
                     icon: Icons.chat_bubble_outline,
-                    onPressed: () => onTap(
-                      operator,
-                      OperatorContactKind.whatsapp,
-                      whatsapp,
-                    ),
+                    onPressed: () =>
+                        onTap(operator, OperatorContactKind.whatsapp, whatsapp),
                   ),
                 if (call != null)
                   _ContactButton(

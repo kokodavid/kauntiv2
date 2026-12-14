@@ -51,10 +51,11 @@ class ArrivalNotificationBridge {
 
   /// Counties already earned: remembered for the background, and any claim
   /// notification still pending for one of them is cancelled now.
-  Future<void> syncClaimed(Set<int> codes) => _guard('claimed counties', () async {
-    await state.setClaimedCounties(codes);
-    await ClaimNotifier(state: state).cancelFor(codes);
-  });
+  Future<void> syncClaimed(Set<int> codes) =>
+      _guard('claimed counties', () async {
+        await state.setClaimedCounties(codes);
+        await ClaimNotifier(state: state).cancelFor(codes);
+      });
 
   Future<void> syncEnabled(bool enabled) =>
       _guard('switch', () => state.setEnabled(enabled));

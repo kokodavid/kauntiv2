@@ -1,11 +1,23 @@
 import 'dart:typed_data';
 
 /// True for a Google Maps share link (the same rule the database enforces).
-bool isGoogleMapsLink(String value) => RegExp(
-  r'^https://(www\.)?(maps\.google\.[a-z.]+|google\.[a-z.]+/maps|'
-  r'maps\.app\.goo\.gl|goo\.gl/maps)(/|\?|$)',
-  caseSensitive: false,
-).hasMatch(value.trim());
+bool isGoogleMapsLink(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null || uri.scheme.toLowerCase() != 'https') return false;
+
+  final host = uri.host.toLowerCase();
+  if (host == 'maps.app.goo.gl') return true;
+  if (host == 'goo.gl') return uri.path.toLowerCase().startsWith('/maps');
+  if (RegExp(r'^maps\.google\.(?:[a-z]{2,}|co\.[a-z]{2,})$').hasMatch(host)) {
+    return true;
+  }
+  if (RegExp(
+    r'^(?:www\.)?google\.(?:[a-z]{2,}|co\.[a-z]{2,})$',
+  ).hasMatch(host)) {
+    return uri.path.toLowerCase().startsWith('/maps');
+  }
+  return false;
+}
 
 /// Most photos one suggestion can carry; the first is the cover.
 const maxSuggestionPhotos = 5;

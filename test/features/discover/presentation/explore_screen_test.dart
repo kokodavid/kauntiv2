@@ -97,6 +97,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Explore Places'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Counties'));
     await tester.pumpAndSettle();
     expect(find.text('All 1'), findsOneWidget);
@@ -117,11 +119,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Places'), findsOneWidget);
+    expect(find.text('Explore Places'), findsOneWidget);
 
+    await tester.tap(find.text('Explore Places'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Counties'));
     await tester.pumpAndSettle();
-    expect(find.text('Places'), findsOneWidget);
+    expect(find.text('Explore Counties'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Saved'));
     await tester.pumpAndSettle();

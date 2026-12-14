@@ -262,7 +262,7 @@ final class SuggestPlaceControllerProvider
 }
 
 String _$suggestPlaceControllerHash() =>
-    r'f7f9809dd586139eb9a0c7a6b9a9ec8286b62b39';
+    r'a1ad1f15f887de6941de6c9c39aff6d3ddf577e3';
 
 final class SuggestPlaceControllerFamily extends $Family
     with

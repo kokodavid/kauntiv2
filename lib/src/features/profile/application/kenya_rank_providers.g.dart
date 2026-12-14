@@ -55,7 +55,7 @@ final class KenyaRankRepositoryProvider
 }
 
 String _$kenyaRankRepositoryHash() =>
-    r'0000000000000000000000000000000000000001';
+    r'17e0bc839307e2c16a07353e0bca7f7945ca3e50';
 
 /// The signed-in account's Kenya rank, or null when none should show.
 /// A failed or offline load also gives null: the chip is a bonus, so it
@@ -71,9 +71,9 @@ const kenyaRankProvider = KenyaRankProvider._();
 final class KenyaRankProvider
     extends $FunctionalProvider<AsyncValue<int?>, int?, FutureOr<int?>>
     with $FutureModifier<int?>, $FutureProvider<int?> {
-  /// The signed-in account's Trip count / distance stats, for Profile's
-  /// progress card. Offline it is the copy from the last
-  /// good load. Reloads when the account changes.
+  /// The signed-in account's Kenya rank, or null when none should show.
+  /// A failed or offline load also gives null: the chip is a bonus, so it
+  /// simply stays hidden rather than showing an error.
   const KenyaRankProvider._()
     : super(
         from: null,
@@ -99,4 +99,4 @@ final class KenyaRankProvider
   }
 }
 
-String _$kenyaRankHash() => r'0000000000000000000000000000000000000002';
+String _$kenyaRankHash() => r'169ec64ef59d03d14536d04c9d60dd234dd4c7ac';

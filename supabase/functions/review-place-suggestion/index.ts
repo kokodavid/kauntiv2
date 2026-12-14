@@ -15,18 +15,25 @@ Deno.serve(async (request) => {
     let image: string | null = null
     let thumb: string | null = null
     const paths: string[] = []
-    type Extra = { id: string; slot: number; photo_path: string; thumb_path: string }
-    const stored = await service.from('place_suggestion_photos').select('id,slot,photo_path,thumb_path')
+    type Extra = { id: string; slot: number; photo_path: string; thumb_path: string; width: number; height: number }
+    const stored = await service.from('place_suggestion_photos').select('id,slot,photo_path,thumb_path,width,height')
       .eq('suggestion_id', row.id).order('slot')
     if (stored.error) throw stored.error
     const allExtras = (stored.data ?? []) as Extra[]
-    // The reviewer chooses which extras to publish; none listed means none dropped.
+    // The reviewer chooses which photos to publish; none listed means no extras dropped.
     const keep = Array.isArray(body.extra_ids) ? new Set<string>(body.extra_ids) : null
+    const coverId = typeof body.cover_id === 'string' && body.cover_id !== 'cover' ? body.cover_id : null
+    const coverExtra = coverId ? allExtras.find((x) => x.id === coverId) ?? null : null
+    if (coverId && !coverExtra) return reply({ error: 'Selected cover photo unavailable' }, 400)
+    if (coverExtra && keep !== null && !keep.has(coverExtra.id)) return reply({ error: 'The selected cover must be published' }, 400)
     const chosen = allExtras.filter((x) => keep === null || keep.has(x.id))
+    const selectedCover = coverExtra ?? null
     const published: { id: string; image_url: string; thumbnail_url: string }[] = []
     if (body.action === 'approve') {
+      const sourcePhoto = selectedCover?.photo_path ?? row.photo_path
+      const sourceThumb = selectedCover?.thumb_path ?? row.thumb_path
       const base = `user-suggestions/${row.id}/${crypto.randomUUID()}`
-      for (const [source, target] of [[row.photo_path, `${base}.jpg`], [row.thumb_path, `${base}_thumb.jpg`]]) {
+      for (const [source, target] of [[sourcePhoto, `${base}.jpg`], [sourceThumb, `${base}_thumb.jpg`]]) {
         const file = await service.storage.from(PRIVATE).download(source)
         if (file.error || !file.data) throw new Error('Photo unavailable')
         await upload(service, PUBLIC, target, new Uint8Array(await file.data.arrayBuffer()))
@@ -34,7 +41,7 @@ Deno.serve(async (request) => {
       }
       image = service.storage.from(PUBLIC).getPublicUrl(paths[0]).data.publicUrl
       thumb = service.storage.from(PUBLIC).getPublicUrl(paths[1]).data.publicUrl
-      for (const extra of chosen) {
+      for (const extra of chosen.filter((x) => x.id !== selectedCover?.id)) {
         const stem = `user-suggestions/${row.id}/${crypto.randomUUID()}`
         const targets: string[] = []
         for (const [source, target] of [[extra.photo_path, `${stem}.jpg`], [extra.thumb_path, `${stem}_thumb.jpg`]]) {
@@ -54,6 +61,7 @@ Deno.serve(async (request) => {
     const result = await service.rpc('review_place_suggestion', {
       p_id: row.id, p_reviewer: user.id, p_action: body.action, p_place: body.place ?? {},
       p_image_url: image, p_thumbnail_url: thumb, p_reason: body.reason ?? null, p_extra: published,
+      p_cover_extra_id: selectedCover?.id ?? null,
     })
     if (result.error) {
       // Deterministic DB refusal is rolled back; transport failures are cleaned

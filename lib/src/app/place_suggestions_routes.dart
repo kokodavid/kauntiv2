@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/application/auth_providers.dart';
+import '../features/discover/presentation/explore_suggest.dart';
 import '../features/place_photos/application/place_photos_providers.dart';
 import '../features/place_suggestions/application/place_suggestions_providers.dart';
 import '../features/place_suggestions/presentation/my_suggestions_screen.dart';
-import '../features/discover/presentation/explore_suggest.dart';
 import '../features/place_suggestions/presentation/suggest_place_entry.dart';
 import '../features/place_suggestions/presentation/suggest_place_explore.dart';
 import '../features/place_suggestions/presentation/suggest_place_screen.dart';

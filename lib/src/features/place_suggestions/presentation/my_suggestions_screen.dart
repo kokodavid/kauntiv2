@@ -9,8 +9,8 @@ import '../application/place_suggestions_providers.dart';
 import 'my_suggestions_empty.dart';
 import 'suggestion_app_bar.dart';
 import 'suggestion_card.dart';
-import 'suggestion_detail_screen.dart';
 import 'suggestion_controls.dart';
+import 'suggestion_detail_screen.dart';
 
 class MySuggestionsScreen extends ConsumerWidget {
   const MySuggestionsScreen({

@@ -16,16 +16,19 @@ import 'package:kaunti47_v2/src/features/profile/presentation/profile_tiles.dart
 void main() {
   testWidgets('Profile header uses the v2 blue treatment', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ProfileHeader(
-            name: 'David',
-            handle: 'david',
-            avatarUrl: null,
-            homeCounty: 'Nairobi',
-            isPro: false,
-            onOpenSettings: () {},
-            onEditProfile: () {},
+      ProviderScope(
+        overrides: [supabaseClientProvider.overrideWithValue(null)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ProfileHeader(
+              name: 'David',
+              handle: 'david',
+              avatarUrl: null,
+              homeCounty: 'Nairobi',
+              isPro: false,
+              onOpenSettings: () {},
+              onEditProfile: () {},
+            ),
           ),
         ),
       ),

@@ -40,6 +40,11 @@ mixin _PassportShareSheetContent
                 ],
               ),
               const SizedBox(height: 14),
+              ShareShapeToggle(
+                shape: _shape,
+                onChanged: (shape) => setState(() => _shape = shape),
+              ),
+              const SizedBox(height: 16),
               Center(
                 child: _ScaledCard(
                   card: _card(),
@@ -54,7 +59,10 @@ mixin _PassportShareSheetContent
                 children: [
                   Expanded(
                     child: _StyleTile(
-                      card: _card(style: PassportShareStyle.passport),
+                      card: _card(
+                        style: PassportShareStyle.passport,
+                        shape: ShareShape.story,
+                      ),
                       title: 'Passport',
                       subtitle: 'Paper look, like your Passport card',
                       selected: paper,
@@ -64,7 +72,10 @@ mixin _PassportShareSheetContent
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StyleTile(
-                      card: _card(style: PassportShareStyle.photo),
+                      card: _card(
+                        style: PassportShareStyle.photo,
+                        shape: ShareShape.story,
+                      ),
                       title: 'Photo',
                       subtitle: _photo == null
                           ? 'Add a photo from your phone'
@@ -106,6 +117,13 @@ mixin _PassportShareSheetContent
                     selected: _showUsername,
                     onTap: () => setState(() => _showUsername = !_showUsername),
                   ),
+                  if (_rankLabel != null)
+                    AppChoicePill(
+                      label: _rankLabel!,
+                      icon: Icons.emoji_events_outlined,
+                      selected: _showRank,
+                      onTap: () => setState(() => _showRank = !_showRank),
+                    ),
                   if (paper)
                     AppChoicePill(
                       label: 'Background art',
@@ -121,7 +139,8 @@ mixin _PassportShareSheetContent
                 saving: _saving,
                 sharing: _sharing,
                 sharingInstagram: _sharingInstagram,
-                instagramAvailable: _instagramAvailable,
+                instagramAvailable:
+                    _instagramAvailable && _shape == ShareShape.story,
                 onSave: _saveToPhotos,
                 onShareInstagram: _shareToInstagram,
                 onShare: _share,

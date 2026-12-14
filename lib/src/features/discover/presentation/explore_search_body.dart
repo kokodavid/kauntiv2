@@ -17,6 +17,7 @@ class ExploreSearchBody extends StatelessWidget {
     required this.onOpenCounty,
     required this.onOpenPlace,
     required this.onBrowseType,
+    this.footer,
   });
 
   /// The board already narrowed to [query].
@@ -27,17 +28,26 @@ class ExploreSearchBody extends StatelessWidget {
   final OpenExplorePlace? onOpenPlace;
   final ValueChanged<String> onBrowseType;
 
+  /// Shown under the "nothing matches" help, e.g. an offer to suggest it.
+  final Widget? footer;
+
   @override
   Widget build(BuildContext context) {
     if (board.isEmpty) {
       return SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverToBoxAdapter(
-          child: ExploreSearchEmpty(
-            query: query,
-            entries: entries,
-            onOpenCounty: onOpenCounty,
-            onBrowseType: onBrowseType,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExploreSearchEmpty(
+                query: query,
+                entries: entries,
+                onOpenCounty: onOpenCounty,
+                onBrowseType: onBrowseType,
+              ),
+              ?footer,
+            ],
           ),
         ),
       );

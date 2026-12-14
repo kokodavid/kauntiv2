@@ -21,6 +21,13 @@ void main() {
       expect(d.id, isNull);
     });
 
+    test('maps my_suggestions', () {
+      expect(
+        PushDestination.fromData({'dest_kind': 'my_suggestions'}).kind,
+        PushDestinationKind.mySuggestions,
+      );
+    });
+
     test('an unknown or missing kind opens Home', () {
       expect(
         PushDestination.fromData({'dest_kind': 'from_the_future'}).kind,

@@ -34,12 +34,16 @@ import '../features/trip_plans/presentation/add_to_trip_bar_item.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 import 'app_update_routes.dart';
+import 'billing_routes.dart';
 import 'detail_routes.dart';
 import 'dev_tool_routes.dart';
 import 'journey_place_routes.dart';
+import 'place_operators_routes.dart';
 import 'place_photos_routes.dart';
+import 'place_suggestions_routes.dart';
 import 'plan_routes.dart';
 import 'push_routes.dart';
+import 'router_helpers.dart';
 import 'router_map_tab.dart';
 import 'router_redirect.dart';
 import 'startup_pages.dart';
@@ -58,12 +62,12 @@ GoRouter appRouter(Ref ref) {
     initialLocation: AppRoutes.splash,
     redirect: (context, state) => routerRedirect(ref, state.matchedLocation),
     routes: [
-      _gate(AppRoutes.splash, const StartupSplashPage()),
-      _gate(AppRoutes.signIn, const StartupSignInPage()),
-      _gate(AppRoutes.homeCounty, const StartupHomeCountyPage()),
-      _gate(AppRoutes.preferences, const StartupPreferencesPage()),
-      _gate(AppRoutes.username, const StartupUsernamePage()),
-      _gate(AppRoutes.permission, const StartupPermissionPage()),
+      gateRoute(AppRoutes.splash, const StartupSplashPage()),
+      gateRoute(AppRoutes.signIn, const StartupSignInPage()),
+      gateRoute(AppRoutes.homeCounty, const StartupHomeCountyPage()),
+      gateRoute(AppRoutes.preferences, const StartupPreferencesPage()),
+      gateRoute(AppRoutes.username, const StartupUsernamePage()),
+      gateRoute(AppRoutes.permission, const StartupPermissionPage()),
       ...appUpdateRoutes(),
       StatefulShellRoute.indexedStack(
         // Swapped in place like the gates, not slid in.
@@ -105,6 +109,7 @@ GoRouter appRouter(Ref ref) {
                   onOpenCounty: DetailRoutes.openCounty,
                   onOpenPlace: DetailRoutes.openPlace,
                   onRoute: DetailRoutes.openDirections,
+                  suggest: PlaceSuggestionsRoutes.explore,
                 ),
               ),
             ],
@@ -155,7 +160,13 @@ GoRouter appRouter(Ref ref) {
                 : null,
             onOpenSettings: () => context.push(AppRoutes.settings),
             onOpenFeedback: () => context.push(AppRoutes.feedback),
-            photosEntry: PlacePhotosRoutes.profileEntry,
+            onOpenUpgrade: () => context.push(AppRoutes.upgrade),
+            photosEntry: (context) => Column(
+              children: [
+                PlacePhotosRoutes.profileEntry(context),
+                PlaceSuggestionsRoutes.profileEntry(context),
+              ],
+            ),
           ),
         ),
       ),
@@ -163,6 +174,7 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.myPhotos,
         builder: (context, state) => PlacePhotosRoutes.myPhotos(context),
       ),
+      ...PlaceSuggestionsRoutes.routes(),
       GoRoute(
         path: AppRoutes.feedback,
         builder: (context, state) => FeedbackFormScreen(
@@ -189,6 +201,7 @@ GoRouter appRouter(Ref ref) {
             topSlot: const UpdateSettingsRow(),
             onOpenLocationSettings: DetailRoutes.openAppSettings,
             onOpenInterests: () => context.push(AppRoutes.interests),
+            onOpenUpgrade: () => context.push(AppRoutes.upgrade),
             onOpenLocationDiagnostics:
                 LocationDiagnostics.enabledFor(isDev: isDev)
                 ? () => context.push(AppRoutes.locationDiagnostics)
@@ -205,6 +218,7 @@ GoRouter appRouter(Ref ref) {
           builder: (context, state) => const LocationDiagnosticsScreen(),
         ),
       if (isDev) ...devToolRoutes,
+      ...billingRoutes,
       ...planRoutes,
       GoRoute(
         path: AppRoutes.savedPlans,
@@ -219,6 +233,9 @@ GoRouter appRouter(Ref ref) {
           countyCode: int.parse(state.pathParameters['code']!),
           actions: DetailRoutes.actions!,
           onOpenPlace: DetailRoutes.openPlace,
+          operators: PlaceOperatorsRoutes.countySection,
+          suggestionEntry: (context, code) =>
+              PlaceSuggestionsRoutes.entry(context, countyId: code),
         ),
       ),
       GoRoute(
@@ -241,6 +258,7 @@ GoRouter appRouter(Ref ref) {
             checkIn: (context, place) =>
                 PlaceCheckInBarItem(placeId: place.id, placeName: place.title),
             addPhoto: PlacePhotosRoutes.addPhotoBarItem,
+            operators: PlaceOperatorsRoutes.placeSection,
           ),
         ),
       ),
@@ -272,9 +290,3 @@ GoRouter appRouter(Ref ref) {
   });
   return router;
 }
-
-/// A start-up page: swapped in place (no slide), as before go_router.
-GoRoute _gate(String path, Widget page) => GoRoute(
-  path: path,
-  pageBuilder: (context, state) => NoTransitionPage(child: page),
-);

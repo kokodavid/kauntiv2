@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/bottom_nav_hidden_provider.dart';
 import '../../../core/widgets/offline_screen.dart';
 import '../../../design/app_colors.dart';
+import '../../profile/application/kenya_rank_providers.dart';
 import '../../profile/application/public_profile_providers.dart';
 import '../application/badges_providers.dart';
 import '../application/passport_share_providers.dart';
@@ -121,6 +122,7 @@ class _PassportScreenState extends ConsumerState<PassportScreen>
 
   Widget _content(BuildContext context, PassportBook book) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final rank = ref.watch(kenyaRankProvider).value;
     final holderName = ref.watch(
       myPublicProfileProvider.select((p) => p.value?.displayName),
     );
@@ -157,6 +159,7 @@ class _PassportScreenState extends ConsumerState<PassportScreen>
                   book: book,
                   username: shareAs,
                   holderName: holderName,
+                  rank: rank,
                 ),
         ),
       ),

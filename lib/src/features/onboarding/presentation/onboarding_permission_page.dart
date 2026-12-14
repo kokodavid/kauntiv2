@@ -16,9 +16,13 @@ import 'onboarding_shell.dart';
 /// - **Denied:** one retry, and "Continue without location" to Home.
 /// - **Permanently denied:** three taps to turn it on in Settings.
 ///
-/// "Not now" is always available and always reaches Home. While the OS
-/// prompt is up ([isRequesting]) the footer locks, so a double tap can't
-/// skip the step.
+/// There is no way off this page until the OS prompt has been answered:
+/// App Store guideline 5.1.1(iv) requires that a custom message shown
+/// before a permission request always leads to the request itself. The way
+/// out ("Continue without location", or "Not now" once the phone won't ask
+/// again) only appears after the phone has had its say. While the OS prompt
+/// is up ([isRequesting]) the footer locks, so a double tap can't skip the
+/// step.
 class OnboardingPermissionPage extends StatefulWidget {
   const OnboardingPermissionPage({
     super.key,
@@ -98,8 +102,13 @@ class _OnboardingPermissionPageState extends State<OnboardingPermissionPage> {
       footerNote: widget.isPermanentlyDenied || _denied
           ? null
           : PermissionPromptNote(choice: _choice),
-      secondaryLabel: _denied ? 'Continue without location' : 'Not now',
-      onSecondary: widget.onNotNow,
+      // No way past the ask until the phone has been asked (5.1.1(iv)).
+      secondaryLabel: widget.isPermanentlyDenied
+          ? 'Not now'
+          : (_denied ? 'Continue without location' : null),
+      onSecondary: widget.isPermanentlyDenied || _denied
+          ? widget.onNotNow
+          : null,
       isBusy: widget.isRequesting,
       overlay: widget.showSkipToast
           ? Positioned(

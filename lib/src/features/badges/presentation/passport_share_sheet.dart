@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../core/design/app_type_scale.dart';
+import '../../../core/domain/roman_numeral.dart';
 import '../../../core/services/app_instagram_stories.dart';
 import '../../../core/services/app_media_picker.dart';
 import '../../../core/services/app_share.dart';
@@ -12,6 +13,7 @@ import '../../../core/widgets/app_choice_pill.dart';
 import '../../../core/widgets/app_floating_toast.dart';
 import '../../../core/widgets/app_share_action_row.dart';
 import '../../../core/widgets/share_card_renderer.dart';
+import '../../../core/widgets/share_shape.dart';
 import '../../../design/app_colors.dart';
 import '../../../design/app_text_styles.dart';
 import '../../../services/app_logger.dart';
@@ -32,6 +34,7 @@ void showPassportShareSheet(
   required PassportBook book,
   required String username,
   String? holderName,
+  int? rank,
 }) {
   unawaited(
     showModalBottomSheet<void>(
@@ -47,6 +50,7 @@ void showPassportShareSheet(
         book: book,
         username: username,
         holderName: holderName,
+        rank: rank,
       ),
     ),
   );
@@ -57,11 +61,15 @@ class _PassportShareSheet extends StatefulWidget {
     required this.book,
     required this.username,
     this.holderName,
+    this.rank,
   });
 
   final PassportBook book;
   final String username;
   final String? holderName;
+
+  /// The traveller's Kenya rank, or null when they have none.
+  final int? rank;
 
   @override
   State<_PassportShareSheet> createState() => _PassportShareSheetState();
@@ -70,12 +78,14 @@ class _PassportShareSheet extends StatefulWidget {
 abstract class _PassportShareSheetStateBase extends State<_PassportShareSheet> {
   static const _logger = AppLogger.badges();
 
-  /// The preview's fixed height; its width follows the 9:16 card.
+  /// The preview's fixed height; its width follows the chosen shape.
   static const _previewHeight = 370.0;
 
+  var _shape = ShareShape.feed;
   var _style = PassportShareStyle.passport;
   late var _showName = _hasName;
   var _showUsername = true;
+  var _showRank = true;
   var _showArt = true;
 
   /// The photo picked from the phone, for the Photo style.
@@ -93,16 +103,30 @@ abstract class _PassportShareSheetStateBase extends State<_PassportShareSheet> {
 
   bool get _hasName => widget.holderName?.trim().isNotEmpty ?? false;
 
-  PassportShareCard _card({PassportShareStyle? style}) => PassportShareCard(
-    style: style ?? _style,
-    book: widget.book,
-    username: widget.username,
-    holderName: widget.holderName,
-    showName: _showName,
-    showUsername: _showUsername,
-    showArt: _showArt,
-    photo: _photo,
-  );
+  /// "Rank IV" for the switch, or null when there is no rank.
+  String? get _rankLabel {
+    final rank = widget.rank;
+    if (rank == null) return null;
+    final numeral = romanNumeral(rank);
+    return numeral.isEmpty ? null : 'Rank $numeral';
+  }
+
+  PassportShareCard _card({PassportShareStyle? style, ShareShape? shape}) {
+    final size = shape ?? _shape;
+    return PassportShareCard(
+      width: size.width,
+      height: size.height,
+      style: style ?? _style,
+      book: widget.book,
+      username: widget.username,
+      holderName: widget.holderName,
+      showName: _showName,
+      showUsername: _showUsername,
+      showArt: _showArt,
+      photo: _photo,
+      rank: _showRank ? widget.rank : null,
+    );
+  }
 }
 
 class _PassportShareSheetState extends _PassportShareSheetStateBase

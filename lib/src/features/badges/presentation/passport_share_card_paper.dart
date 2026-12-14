@@ -7,6 +7,8 @@ class _PaperCard extends StatelessWidget {
     required this.username,
     required this.name,
     required this.showArt,
+    required this.rankLabel,
+    required this.compact,
   });
 
   final PassportBook book;
@@ -15,6 +17,12 @@ class _PaperCard extends StatelessWidget {
   final String? username;
   final String? name;
   final bool showArt;
+
+  /// "RANK IV" in place of "MY PASSPORT"; null keeps "MY PASSPORT".
+  final String? rankLabel;
+
+  /// The Feed (4:5) layout: smaller map, tighter gaps.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +75,9 @@ class _PaperCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: PassportShareCard.padding,
+          padding: compact
+              ? PassportShareCard.feedPadding
+              : PassportShareCard.padding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -77,12 +87,13 @@ class _PaperCard extends StatelessWidget {
                     textStyle: passportText(15, weight: FontWeight.w700),
                   ),
                   const Spacer(),
-                  const _Pill(onPhoto: false),
+                  // The rank takes the label's place when there is one.
+                  _Pill(onPhoto: false, text: rankLabel ?? 'MY PASSPORT'),
                 ],
               ),
-              const SizedBox(height: 22),
+              SizedBox(height: compact ? 10 : 22),
               _Holder(name: name, firstStampAt: book.firstStampAt),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 10 : 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -92,27 +103,27 @@ class _PaperCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _Count(book: book),
-                          const SizedBox(height: 10),
-                          _Legend(book: book),
+                          _Count(book: book, compact: compact),
+                          SizedBox(height: compact ? 6 : 10),
+                          _Legend(book: book, dense: compact),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   SizedBox(
-                    width: 167,
-                    height: 190,
+                    width: compact ? 132 : 167,
+                    height: compact ? 150 : 190,
                     child: PassportKenyaMap(levels: _levels(book)),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 10 : 14),
               PassportLevelBar(levels: book.barLevels),
               const Spacer(),
               if (latest != null) ...[
                 _LatestStamp(county: latest),
-                const SizedBox(height: 8),
+                SizedBox(height: compact ? 6 : 8),
               ],
               _Footer(username: username, onPhoto: false),
             ],
@@ -176,9 +187,10 @@ class _Holder extends StatelessWidget {
 
 /// "11 / 47" and COUNTIES EXPLORED.
 class _Count extends StatelessWidget {
-  const _Count({required this.book});
+  const _Count({required this.book, this.compact = false});
 
   final PassportBook book;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -188,7 +200,7 @@ class _Count extends StatelessWidget {
         TextSpan(
           text: '${book.claimedCount}',
           style: passportText(
-            60,
+            compact ? 48 : 60,
             weight: FontWeight.w800,
             color: AppColors.accent,
             height: 1,

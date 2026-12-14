@@ -54,7 +54,8 @@ mixin _PassportShareSheetActions on _PassportShareSheetStateBase {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  String get _fileStem => 'kaunti47_passport_${_style.name}';
+  String get _fileStem =>
+      'kaunti47_passport_${_style.name}${_shape.cacheSuffix}';
 
   /// Renders the current choice at 3x. Every image on the card is
   /// decoded first, since the off-screen capture doesn't wait for them.

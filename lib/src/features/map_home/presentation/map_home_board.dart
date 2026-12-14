@@ -261,6 +261,13 @@ class _MapHomeBoardState extends ConsumerState<MapHomeBoard> {
           child: MapHomeBoardSheet(
             aboveSheet: MapHomeStatusPills(
               onOpenLocationTiers: widget.onOpenLocationTiers,
+              claimedKnown: data != null,
+              claimedCountyCodes: {
+                if (data != null)
+                  for (final badge in data.countyBadges)
+                    if (badge.state == MapHomeCountyBadgeState.earned)
+                      badge.county.code,
+              },
             ),
             data: data,
             layout: _layout,

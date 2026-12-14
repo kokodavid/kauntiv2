@@ -12,10 +12,13 @@ const _legendLevels = [
 /// One row per level the traveller has (count, colour, name), each on a
 /// single line; levels with nothing are left out.
 class _Legend extends StatelessWidget {
-  const _Legend({required this.book, this.onPhoto = false});
+  const _Legend({required this.book, this.onPhoto = false, this.dense = false});
 
   final PassportBook book;
   final bool onPhoto;
+
+  /// Tighter rows, for the Feed (4:5) layout.
+  final bool dense;
 
   static String _label(PassportLevel level) =>
       level == PassportLevel.passedThrough ? 'Passed through' : level.label;
@@ -36,7 +39,7 @@ class _Legend extends StatelessWidget {
         for (final level in _legendLevels)
           if (book.countAt(level) case final n when n > 0)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3.5),
+              padding: EdgeInsets.symmetric(vertical: dense ? 2 : 3.5),
               child: Row(
                 mainAxisSize: MainAxisSize.max,
                 children: [
@@ -190,9 +193,10 @@ class _Footer extends StatelessWidget {
 /// The "MY PASSPORT" label at the top right, the same words on both
 /// styles; only its colours change over a photo.
 class _Pill extends StatelessWidget {
-  const _Pill({required this.onPhoto});
+  const _Pill({required this.onPhoto, this.text = 'MY PASSPORT'});
 
   final bool onPhoto;
+  final String text;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -209,7 +213,7 @@ class _Pill extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
     ),
     child: Text(
-      'MY PASSPORT',
+      text,
       style: passportText(
         10.5,
         weight: FontWeight.w600,

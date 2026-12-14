@@ -31,6 +31,18 @@ void main() {
     expect(plan.cancel, {42});
   });
 
+  test('never schedules a county that is already claimed', () {
+    final plan = ClaimNotificationPlan.build(
+      candidates: [nudge(42, t0), nudge(7, t0)],
+      scheduled: {42},
+      dwell: dwell,
+      now: t0.add(const Duration(minutes: 1)),
+      claimed: {42},
+    );
+    expect(plan.schedule.map((c) => c.countyCode), [7]);
+    expect(plan.cancel, {42});
+  });
+
   test('skips the home county and claims already due', () {
     final plan = ClaimNotificationPlan.build(
       candidates: [

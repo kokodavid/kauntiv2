@@ -28,6 +28,7 @@ import 'explore_results_view.dart';
 import 'explore_saved_screen.dart';
 import 'explore_search_body.dart';
 import 'explore_states.dart';
+import 'explore_suggest.dart';
 
 /// The Explore tab (Field Guide v2): Places and Counties under one header
 /// and a frosted dock. Kept mounted by the tab shell, so the mode, filters,
@@ -38,6 +39,7 @@ class ExploreScreen extends ConsumerWidget {
     this.onOpenCounty,
     this.onOpenPlace,
     this.onRoute,
+    this.suggest,
   });
 
   final OpenExploreCounty? onOpenCounty;
@@ -45,6 +47,7 @@ class ExploreScreen extends ConsumerWidget {
 
   /// Driving directions for the featured cards' Route buttons.
   final AppOpenDirections? onRoute;
+  final ExploreSuggest? suggest;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,6 +66,7 @@ class ExploreScreen extends ConsumerWidget {
             onOpenCounty: onOpenCounty,
             onOpenPlace: onOpenPlace,
             onRoute: onRoute,
+            suggest: suggest,
           ),
           AsyncError() => ExploreOfflineState(
             onRetry: () => ref.invalidate(exploreBoardProvider),
@@ -80,9 +84,11 @@ class _ExploreBoardView extends ConsumerStatefulWidget {
     this.onOpenCounty,
     this.onOpenPlace,
     this.onRoute,
+    this.suggest,
   });
 
   final ExploreBoard board;
+  final ExploreSuggest? suggest;
   final OpenExploreCounty? onOpenCounty;
   final OpenExplorePlace? onOpenPlace;
   final AppOpenDirections? onRoute;
@@ -173,6 +179,7 @@ class _ExploreBoardViewState extends ConsumerState<_ExploreBoardView>
           child: ExploreFieldGuideHeader(
             mode: mode,
             savedCount: filtered.savedCount,
+            action: widget.suggest?.action,
             onModeChanged: (next) => setState(() => _mode = next),
             onSavedTap: () => ref
                 .read(exploreTabSelectionProvider.notifier)
@@ -199,6 +206,7 @@ class _ExploreBoardViewState extends ConsumerState<_ExploreBoardView>
                         query: query,
                         onOpenCounty: widget.onOpenCounty,
                         onOpenPlace: widget.onOpenPlace,
+                        footer: widget.suggest?.fromSearch(context, query),
                         onBrowseType: (k) =>
                             _setFilters(ExploreFilters(typeKey: k)),
                       )

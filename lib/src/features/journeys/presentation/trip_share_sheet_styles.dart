@@ -13,17 +13,6 @@ abstract final class _Styles {
     fontWeight: FontWeight.w500,
     color: AppColors.toastSubtitle,
   );
-  static const shapeLabel = TextStyle(
-    fontFamily: AppTypeScale.family,
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
-  );
-  static const shapeRatio = TextStyle(
-    fontFamily: AppTypeScale.family,
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
-    color: AppColors.toastSubtitle,
-  );
   static const thumbTime = TextStyle(
     fontFamily: AppTypeScale.family,
     fontSize: 10.5,

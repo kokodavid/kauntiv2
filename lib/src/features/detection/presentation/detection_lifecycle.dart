@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,6 +39,7 @@ class DetectionLifecycle extends ConsumerStatefulWidget {
     super.key,
     required this.child,
     this.homeCountyCode,
+    this.claimedCountyCodes,
     this.onOpenCounty,
     this.onOpenPlace,
     this.onOpenTrip,
@@ -48,6 +50,10 @@ class DetectionLifecycle extends ConsumerStatefulWidget {
 
   /// Fallback for the first cycle when no fix is available.
   final int? homeCountyCode;
+
+  /// Counties the person has earned; null until they are known, so a slow
+  /// load is never mistaken for "none".
+  final Set<int>? claimedCountyCodes;
 
   /// County / Place Detail from the arrival sheet, supplied by `app/`.
   final void Function(BuildContext context, int countyCode)? onOpenCounty;
@@ -79,6 +85,7 @@ class _DetectionLifecycleState extends ConsumerState<DetectionLifecycle>
     _run(forceLocation: true);
     _startTimer();
     unawaited(_notifications.syncHomeCounty(widget.homeCountyCode));
+    _syncClaimed();
     unawaited(
       _notifications.start(
         onOpen: _openFromNotification,
@@ -93,6 +100,14 @@ class _DetectionLifecycleState extends ConsumerState<DetectionLifecycle>
     if (oldWidget.homeCountyCode != widget.homeCountyCode) {
       unawaited(_notifications.syncHomeCounty(widget.homeCountyCode));
     }
+    if (!setEquals(oldWidget.claimedCountyCodes, widget.claimedCountyCodes)) {
+      _syncClaimed();
+    }
+  }
+
+  void _syncClaimed() {
+    final claimed = widget.claimedCountyCodes;
+    if (claimed != null) unawaited(_notifications.syncClaimed(claimed));
   }
 
   @override
